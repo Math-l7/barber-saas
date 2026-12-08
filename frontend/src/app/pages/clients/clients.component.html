@@ -1,0 +1,147 @@
+<div class="clients-page">
+	<div class="clients-header">
+		<div class="clients-header-top">
+			<div class="title-block">
+				<h1 class="page-title">Clientes</h1>
+				<p class="page-subtitle">Gerencie os clientes e acompanhe o histórico de visitas da sua barbearia.</p>
+			</div>
+
+			<div class="header-actions">
+				<app-button
+					class="clients-action new-btn"
+					variant="primary"
+					type="button"
+					[ariaLabel]="'Adicionar novo cliente'"
+					(click)="onAddCustomer()"
+				>
+					<span>Novo Cliente</span>
+				</app-button>
+			</div>
+		</div>
+
+		<div class="clients-header-bottom">
+			<div class="search-panel" role="search">
+				<div class="search-inner">
+					<app-icon name="search" class="search-icon" [size]="'16px'"></app-icon>
+					<input
+						type="search"
+						class="search-input"
+						placeholder="Buscar cliente por nome..."
+						[(ngModel)]="filterText"
+						(input)="applyFilter()"
+						aria-label="Pesquisar clientes"
+					/>
+				</div>
+
+				<div class="search-actions">
+					<div class="actions-cell status-filter-wrapper">
+						<app-button
+							class="clients-action categories-btn"
+							variant="outline"
+							type="button"
+							[ariaLabel]="'Filtrar por status'"
+							[attr.aria-expanded]="isStatusFilterOpen"
+							(click)="toggleStatusFilter()"
+						>
+							<app-icon name="filter" [size]="'14px'"></app-icon>
+							<span>{{ statusFilterLabel }}</span>
+						</app-button>
+
+						<div *ngIf="isStatusFilterOpen" class="row-action-menu" role="menu" aria-label="Filtrar por status" (click)="$event.stopPropagation()">
+							<button type="button" class="action-menu-item" (click)="selectStatusFilter('all')">Todos os status</button>
+							<button type="button" class="action-menu-item" (click)="selectStatusFilter('active')">Ativos</button>
+							<button type="button" class="action-menu-item" (click)="selectStatusFilter('inactive')">Inativos</button>
+						</div>
+					</div>
+
+					<div class="results-count">Mostrando {{ filteredClients.length }} clientes</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="clients-table-section">
+		<table class="clients-table" aria-label="Lista de clientes">
+			<thead>
+				<tr>
+					<th scope="col">Nome</th>
+					<th scope="col">Telefone</th>
+					<th scope="col">Última Visita</th>
+					<th scope="col">Status</th>
+					<th scope="col" class="actions-col">Ações</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr *ngIf="isLoading">
+					<td class="clients-state-cell" colspan="5">Carregando clientes...</td>
+				</tr>
+				<tr *ngIf="!isLoading && hasError">
+					<td class="clients-state-cell clients-error-state" colspan="5">
+						Não foi possível carregar os clientes.
+						<button type="button" class="retry-button" (click)="loadCustomers()">Tentar novamente</button>
+					</td>
+				</tr>
+				<tr *ngIf="!isLoading && !hasError && filteredClients.length === 0">
+					<td class="clients-state-cell" colspan="5">Nenhum cliente encontrado.</td>
+				</tr>
+				<tr *ngFor="let client of filteredClients">
+					<td class="name-cell">{{ client.name }}</td>
+					<td><span class="detail-cell"><app-icon name="phone" [size]="'14px'"></app-icon><span>{{ client.cellphone }}</span></span></td>
+					<td>{{ formatLastVisit(client.lastVisit) }}</td>
+					<td>
+						<span class="status-pill" [class.is-inactive]="!client.active">
+							<span class="status-dot"></span>
+							<span>{{ client.active ? 'Ativo' : 'Inativo' }}</span>
+						</span>
+					</td>
+					<td class="actions-col">
+						<div class="actions-cell">
+							<button class="action-icon-button edit-action" type="button" aria-label="Editar cliente {{ client.name }}" title="Editar cliente" (click)="onEditCustomer(client)">
+								<app-icon name="edit" [size]="'16px'"></app-icon>
+							</button>
+							<button class="action-icon-button delete-action" type="button" aria-label="Excluir cliente {{ client.name }}" title="Excluir cliente" (click)="onDeleteCustomer(client)">
+								<app-icon name="trash" [size]="'16px'"></app-icon>
+							</button>
+						</div>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+
+	<div *ngIf="isModalOpen" class="modal-overlay" (click)="closeModal()">
+		<div class="customer-modal" (click)="$event.stopPropagation()">
+			<div class="modal-header">
+				<div>
+					<h2>{{ modalMode === 'edit' ? 'Editar Cliente' : 'Novo Cliente' }}</h2>
+					<p>Informe os dados de contato do cliente.</p>
+				</div>
+				<button type="button" class="modal-close" aria-label="Fechar modal" (click)="closeModal()">
+					<app-icon name="x" [size]="'20px'"></app-icon>
+				</button>
+			</div>
+			<form id="customer-form" class="customer-form" (ngSubmit)="saveCustomer()">
+				<label for="customer-name">Nome</label>
+				<input id="customer-name" type="text" name="name" [(ngModel)]="form.name" placeholder="Nome completo" />
+				<label for="customer-phone">Telefone</label>
+				<input id="customer-phone" type="tel" name="cellphone" [(ngModel)]="form.cellphone" placeholder="Telefone com DDD" />
+				<div *ngIf="modalErrorMessage" class="modal-error">{{ modalErrorMessage }}</div>
+			</form>
+			<div class="modal-footer">
+				<app-button variant="secondary" type="button" (click)="closeModal()">Cancelar</app-button>
+				<app-button variant="primary" type="submit" [form]="'customer-form'" [disabled]="isSaving">{{ isSaving ? 'Salvando...' : 'Salvar' }}</app-button>
+			</div>
+		</div>
+	</div>
+
+	<div *ngIf="isDeleteConfirmOpen" class="modal-overlay" (click)="closeDeleteConfirm()">
+		<div class="customer-modal delete-modal" (click)="$event.stopPropagation()">
+			<h2>Excluir cliente</h2>
+			<p>Deseja realmente excluir <strong>{{ clientToDelete?.name }}</strong>? Esta ação não pode ser desfeita.</p>
+			<div class="modal-footer">
+				<app-button variant="secondary" type="button" (click)="closeDeleteConfirm()">Cancelar</app-button>
+				<app-button variant="danger" type="button" (click)="confirmDeleteCustomer()">Excluir</app-button>
+			</div>
+		</div>
+	</div>
+</div>

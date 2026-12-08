@@ -1,0 +1,59 @@
+<div
+  class="input"
+  [class.input--full-width]="fullWidth"
+  [class.input--error]="showError"
+  [class.input--disabled]="isDisabled || disabled"
+>
+  <div class="input__label-row">
+    @if (label) {
+      <label class="input__label" [for]="label">{{ label }}</label>
+    }
+
+    <ng-content select="[label-action]"></ng-content>
+  </div>
+
+  <div
+    class="input__field"
+    [class.input__field--has-icon]="!!resolvedIconComponent"
+    [class.input__field--error]="showError"
+    [class.input__field--disabled]="isDisabled || disabled"
+  >
+    @if (resolvedIconComponent) {
+      <span class="input__icon" aria-hidden="true">
+        <ng-container *ngComponentOutlet="resolvedIconComponent"></ng-container>
+      </span>
+    }
+
+    <input
+      class="input__control"
+      [type]="inputType"
+      [placeholder]="placeholder"
+      [value]="value"
+      [disabled]="isDisabled || disabled"
+      (input)="handleInput($event)"
+      (blur)="onBlur()"
+    />
+
+    @if (type === 'password') {
+      <button
+        type="button"
+        class="input__toggle"
+        [disabled]="isDisabled || disabled"
+        [attr.aria-label]="showPassword ? 'Ocultar senha' : 'Mostrar senha'"
+        (click)="togglePasswordVisibility()"
+      >
+        @if (showPassword) {
+          <ng-container *ngComponentOutlet="EyeOff"></ng-container>
+        } @else {
+          <ng-container *ngComponentOutlet="Eye"></ng-container>
+        }
+      </button>
+    }
+  </div>
+
+  @if (showError && errorMessage) {
+    <span class="input__message input__message--error">{{ errorMessage }}</span>
+  } @else if (hint) {
+    <span class="input__message input__message--hint">{{ hint }}</span>
+  }
+</div>

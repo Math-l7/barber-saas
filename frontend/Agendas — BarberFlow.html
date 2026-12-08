@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agendas — BarberFlow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #2f6fed;
+    --blue-dark: #1e50c2;
+    --blue-50: #eaf1ff;
+    --blue-100: #d5e4ff;
+    --green: #16a34a;
+    --green-50: #e9f8ee;
+    --gray-500: #6b7280;
+    --gray-300: #d1d5db;
+    --gray-200: #e5e7eb;
+    --gray-100: #f3f4f6;
+    --bg: #f8f9fb;
+    --surface: #ffffff;
+    --text: #111827;
+    --text-muted: #6b7280;
+    --border: #e5e7eb;
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.06);
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    --blue-50: #14213d;
+    --blue-100: #1b2c4d;
+    --green-50: #0f2a1c;
+    --gray-100: #1c1f26;
+    --gray-200: #2a2e37;
+    --gray-300: #3a3f4a;
+    --gray-500: #9aa1ac;
+    --bg: #0f1115;
+    --surface: #171a20;
+    --text: #f2f3f5;
+    --text-muted: #9aa1ac;
+    --border: #2a2e37;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 1px 3px rgba(0,0,0,.3);
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --blue-50: #14213d;
+      --blue-100: #1b2c4d;
+      --green-50: #0f2a1c;
+      --gray-100: #1c1f26;
+      --gray-200: #2a2e37;
+      --gray-300: #3a3f4a;
+      --gray-500: #9aa1ac;
+      --bg: #0f1115;
+      --surface: #171a20;
+      --text: #f2f3f5;
+      --text-muted: #9aa1ac;
+      --border: #2a2e37;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 1px 3px rgba(0,0,0,.3);
+      color-scheme: dark;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  button { font-family: inherit; cursor: pointer; }
+  input, select { font-family: inherit; }
+
+  .app { display: flex; min-height: 100%; }
+
+  /* Barra lateral */
+  .sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 24px 16px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 28px; }
+  .brand-icon {
+    width: 34px; height: 34px; border-radius: 9px; background: var(--blue);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .brand-name { font-weight: 700; font-size: 17px; color: var(--blue); }
+  .nav { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+  .nav-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px; border-radius: var(--radius-sm);
+    color: var(--text-muted); font-size: 14px; font-weight: 500;
+    text-decoration: none; border: none; background: none; width: 100%; text-align: left;
+  }
+  .nav-item svg { width: 19px; height: 19px; flex-shrink: 0; }
+  .nav-item.active { background: var(--blue); color: #fff; }
+  .nav-item:not(.active):hover { background: var(--gray-100); }
+  .sidebar-footer { border-top: 1px solid var(--border); padding-top: 12px; }
+
+  /* Conteúdo principal */
+  .main { flex: 1; padding: 28px 32px; min-width: 0; }
+  .page-header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 22px; gap: 16px; flex-wrap: wrap;
+  }
+  .page-title { font-size: 26px; font-weight: 700; margin: 0 0 4px; }
+  .page-subtitle { font-size: 14px; color: var(--text-muted); margin: 0; }
+  .btn-primary {
+    background: var(--blue); color: #fff; border: none; border-radius: var(--radius-sm);
+    padding: 11px 18px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px;
+    white-space: nowrap;
+  }
+  .btn-primary:hover { background: var(--blue-dark); }
+  .btn-secondary {
+    background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 9px 14px; font-size: 13px; font-weight: 500;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn-secondary:hover { border-color: var(--gray-300); }
+  .icon-btn {
+    width: 30px; height: 30px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+    background: var(--surface); display: flex; align-items: center; justify-content: center; color: var(--text-muted);
+  }
+  .icon-btn:hover { background: var(--gray-100); }
+  .icon-btn:disabled { opacity: .35; cursor: not-allowed; }
+  .icon-btn:disabled:hover { background: var(--surface); }
+
+  /* Grade */
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(280px, 1fr) minmax(280px, 1.3fr);
+    grid-template-rows: auto 1fr;
+    gap: 20px;
+  }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow); padding: 20px;
+  }
+  .card-title { font-size: 13px; font-weight: 600; color: var(--text); margin: 0; }
+  .card-title-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .count-pill {
+    font-size: 12px; font-weight: 600; color: var(--blue); background: var(--blue-50);
+    padding: 3px 10px; border-radius: 999px;
+  }
+
+  /* Calendário */
+  .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .cal-month { font-size: 14px; font-weight: 600; text-transform: capitalize; }
+  .cal-nav { display: flex; gap: 6px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .cal-wd { text-align: center; font-size: 11px; color: var(--text-muted); font-weight: 600; padding-bottom: 6px; }
+  .cal-day {
+    position: relative; aspect-ratio: 1; border: none; background: none; border-radius: 999px;
+    display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--text);
+  }
+  .cal-day:hover:not(.cal-day--empty) { background: var(--gray-100); }
+  .cal-day--empty { pointer-events: none; }
+  .cal-day--today { box-shadow: inset 0 0 0 1.5px var(--blue); font-weight: 600; }
+  .cal-day--selected { background: var(--blue); color: #fff; font-weight: 600; }
+  .cal-day--selected:hover { background: var(--blue); }
+  .cal-dot {
+    position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%);
+    width: 4px; height: 4px; border-radius: 50%; background: var(--blue);
+  }
+  .cal-day--selected .cal-dot { background: #fff; }
+
+  /* Seleção de barbeiro */
+  .barber-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .chip {
+    display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px;
+    border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-size: 13px; font-weight: 500;
+  }
+  .chip:hover { border-color: var(--gray-300); }
+  .chip.active { background: var(--blue-50); border-color: var(--blue); color: var(--blue-dark); }
+  .avatar {
+    width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: #fff; flex-shrink: 0;
+  }
+  .avatar-lg { width: 52px; height: 52px; font-size: 18px; }
+  .barber-detail { display: flex; align-items: center; gap: 14px; padding: 14px; background: var(--bg); border-radius: var(--radius-md); }
+  .barber-detail-name { font-size: 15px; font-weight: 600; margin: 0 0 3px; }
+  .barber-detail-hours { font-size: 13px; color: var(--text-muted); margin: 0; }
+  .barber-detail-hours.warn { color: #b45309; font-weight: 500; }
+
+  /* Lista de agendamentos */
+  .appt-list { display: flex; flex-direction: column; gap: 10px; max-height: 380px; overflow-y: auto; padding-right: 4px; }
+  .appt-card {
+    border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 14px;
+    display: flex; justify-content: space-between; gap: 10px; align-items: flex-start;
+    border-left: 3px solid var(--gray-300); transition: box-shadow .15s, border-color .15s;
+  }
+  .appt-card.status-agendado { border-left-color: var(--blue); }
+  .appt-card.status-concluido { border-left-color: var(--green); }
+  .appt-card.status-cancelado { border-left-color: var(--gray-300); opacity: .55; }
+  .appt-card.highlight { box-shadow: 0 0 0 2px var(--blue); }
+  .appt-time { font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .appt-client { font-size: 13px; font-weight: 600; margin: 2px 0; }
+  .appt-meta { font-size: 12px; color: var(--text-muted); margin: 0; }
+  .appt-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .appt-price { font-size: 13px; font-weight: 600; }
+  .badge { font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+  .badge.status-agendado { background: var(--blue-50); color: var(--blue-dark); }
+  .badge.status-concluido { background: var(--green-50); color: var(--green); }
+  .badge.status-cancelado { background: var(--gray-100); color: var(--text-muted); }
+  .appt-actions { display: flex; gap: 6px; }
+
+  .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 12px; color: var(--text-muted); gap: 8px; }
+  .empty-state svg { width: 32px; height: 32px; opacity: .5; }
+  .empty-state p { margin: 0; font-size: 13px; }
+  .empty-state .empty-title { font-size: 13px; font-weight: 600; color: var(--text); }
+
+  /* Linha do tempo */
+  .timeline-wrap { max-height: 380px; overflow-y: auto; position: relative; padding-right: 4px; }
+  .timeline { position: relative; margin-left: 46px; border-left: 1px solid var(--border); }
+  .tl-hour {
+    position: absolute; left: -46px; width: 40px; font-size: 11px; color: var(--text-muted);
+    transform: translateY(-50%); text-align: right;
+  }
+  .tl-gridline { position: absolute; left: 0; right: 0; height: 1px; background: var(--border); }
+  .tl-block {
+    position: absolute; left: 8px; right: 8px; border-radius: var(--radius-sm);
+    padding: 6px 10px; overflow: hidden; cursor: pointer; transition: box-shadow .15s, transform .15s;
+    border: 1px solid transparent;
+  }
+  .tl-block.status-agendado { background: var(--blue-50); border-color: var(--blue-100); }
+  .tl-block.status-concluido { background: var(--green-50); border-color: #bbe9cc; }
+  .tl-block.status-cancelado { background: var(--gray-100); border-color: var(--gray-200); opacity: .6; }
+  .tl-block.highlight { box-shadow: 0 0 0 2px var(--blue); z-index: 2; }
+  .tl-block-title { font-size: 12px; font-weight: 600; line-height: 1.3; }
+  .tl-block-title.status-agendado { color: var(--blue-dark); }
+  .tl-block-title.status-concluido { color: var(--green); }
+  .tl-block-title.status-cancelado { color: var(--text-muted); }
+  .tl-block-time { font-size: 11px; color: var(--text-muted); }
+  .tl-free-hint {
+    position: absolute; left: 8px; right: 8px; border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center; opacity: 0;
+    font-size: 12px; font-weight: 500; color: var(--blue); background: var(--blue-50);
+    border: 1px dashed var(--blue-100); pointer-events: none; transition: opacity .1s;
+  }
+
+  /* Modal */
+  .modal-overlay {
+    position: static; min-height: 100vh; background: rgba(15,17,21,.45);
+    display: none; align-items: center; justify-content: center; padding: 24px; z-index: 50;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border-radius: var(--radius-lg); width: 100%; max-width: 480px;
+    max-height: 88vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.25);
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: flex-start; padding: 20px 22px 6px; }
+  .modal-title { font-size: 17px; font-weight: 700; margin: 0 0 4px; }
+  .modal-subtitle { font-size: 13px; color: var(--text-muted); margin: 0; }
+  .modal-close { background: none; border: none; color: var(--text-muted); font-size: 18px; line-height: 1; padding: 4px; }
+  .modal-body { padding: 14px 22px; display: flex; flex-direction: column; gap: 16px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+  .field input, .field select {
+    width: 100%; border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 9px 12px; font-size: 14px; background: var(--surface); color: var(--text);
+  }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .service-list { display: flex; flex-direction: column; gap: 6px; max-height: 180px; overflow-y: auto; }
+  .service-opt {
+    display: flex; align-items: center; gap: 10px; padding: 9px 10px; border: 1px solid var(--border);
+    border-radius: var(--radius-sm); font-size: 13px; cursor: pointer;
+  }
+  .service-opt input { width: 15px; height: 15px; }
+  .service-opt .svc-name { flex: 1; font-weight: 500; }
+  .service-opt .svc-meta { color: var(--text-muted); font-size: 12px; }
+  .slot-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .slot {
+    border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 12px;
+    font-size: 13px; background: var(--surface); color: var(--text);
+  }
+  .slot:hover:not(:disabled) { border-color: var(--blue); color: var(--blue-dark); }
+  .slot.selected { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .slot:disabled { color: var(--gray-300); background: var(--gray-100); cursor: not-allowed; }
+  .modal-summary {
+    display: flex; justify-content: space-between; align-items: center; padding: 14px 22px;
+    border-top: 1px solid var(--border); font-size: 13px; color: var(--text-muted);
+  }
+  .modal-summary strong { color: var(--text); font-size: 14px; }
+  .modal-footer { padding: 0 22px 20px; }
+  .modal-footer .btn-primary { width: 100%; justify-content: center; }
+  .form-error { font-size: 12px; color: #b91c1c; margin-top: 4px; display: none; }
+
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .grid { grid-template-columns: 1fr; }
+    .grid > .card { grid-column: 1 / -1 !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Barra lateral -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></svg>
+      </div>
+      <span class="brand-name">BarberFlow</span>
+    </div>
+    <nav class="nav">
+      <button class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Dashboard</button>
+      <button class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 3v3M16 3v3"/></svg>Agendas</button>
+      <button class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></svg>Serviços</button>
+      <button class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Barbeiros</button>
+      <button class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21a8 8 0 1 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>Clientes</button>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>Sair</button>
+    </div>
+  </aside>
+
+  <!-- Conteúdo principal -->
+  <main class="main">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Agendas</h1>
+        <p class="page-subtitle">Selecione um barbeiro e uma data para ver os horários marcados e disponíveis.</p>
+      </div>
+      <button class="btn-primary" id="btnNewFromHeader">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Novo Agendamento
+      </button>
+    </div>
+
+    <div class="grid">
+
+      <!-- Calendário -->
+      <section class="card">
+        <div class="cal-header">
+          <div class="cal-nav">
+            <button class="icon-btn" id="calPrev" aria-label="Mês anterior">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+          </div>
+          <span class="cal-month" id="calMonthLabel"></span>
+          <div class="cal-nav">
+            <button class="icon-btn" id="calNext" aria-label="Próximo mês">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="cal-grid" id="calWeekdays"></div>
+        <div class="cal-grid" id="calDays" style="margin-top:2px;"></div>
+      </section>
+
+      <!-- Seleção de barbeiro -->
+      <section class="card">
+        <div class="card-title-row"><p class="card-title">Barbeiro</p></div>
+        <div class="barber-chips" id="barberChips"></div>
+        <div class="barber-detail" id="barberDetail"></div>
+      </section>
+
+      <!-- Lista de agendamentos -->
+      <section class="card">
+        <div class="card-title-row">
+          <p class="card-title">Agendamentos do dia</p>
+          <span class="count-pill" id="apptCount">0</span>
+        </div>
+        <div class="appt-list" id="apptList"></div>
+      </section>
+
+      <!-- Linha do tempo -->
+      <section class="card">
+        <div class="card-title-row"><p class="card-title">Horários do dia</p></div>
+        <div class="timeline-wrap" id="timelineWrap"></div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- Modal de novo agendamento -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <p class="modal-title">Novo agendamento</p>
+        <p class="modal-subtitle">Preencha os dados para marcar um horário.</p>
+      </div>
+      <button class="modal-close" id="modalClose" aria-label="Fechar">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="fClientName">Cliente</label>
+        <input type="text" id="fClientName" placeholder="Nome do cliente">
+      </div>
+      <div class="field">
+        <label for="fClientPhone">Telefone</label>
+        <input type="text" id="fClientPhone" placeholder="Telefone com DDD">
+      </div>
+      <div class="field">
+        <label for="fBarber">Barbeiro</label>
+        <select id="fBarber"></select>
+      </div>
+      <div class="field">
+        <label for="fDate">Data</label>
+        <input type="date" id="fDate">
+      </div>
+      <div class="field">
+        <label>Serviços</label>
+        <div class="service-list" id="fServices"></div>
+      </div>
+      <div class="field">
+        <label>Horário disponível</label>
+        <div class="slot-grid" id="fSlots"></div>
+        <p class="form-error" id="formError">Selecione um horário disponível antes de salvar.</p>
+      </div>
+    </div>
+    <div class="modal-summary">
+      <span>Duração: <strong id="sumDuration">0 min</strong></span>
+      <span>Total: <strong id="sumPrice">R$ 0,00</strong></span>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-primary" id="btnSaveAppt">Salvar agendamento</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Dados de demonstração */
+const AVATAR_COLORS = ['#2f6fed', '#16a34a', '#d97706', '#7c3aed', '#db2777'];
+
+const BARBERS = [
+  { id: 'b1', name: 'Barbeiro de teste 1', color: AVATAR_COLORS[0],
+    hours: { 0:null, 1:['09:00','18:00'], 2:['09:00','18:00'], 3:['09:00','18:00'], 4:['09:00','18:00'], 5:['09:00','18:00'], 6:['09:00','13:00'] } },
+  { id: 'b2', name: 'Barbeiro de teste 2', color: AVATAR_COLORS[1],
+    hours: { 0:null, 1:null, 2:['10:00','19:00'], 3:['10:00','19:00'], 4:['10:00','19:00'], 5:['10:00','19:00'], 6:['10:00','16:00'] } },
+  { id: 'b3', name: 'Barbeiro de teste 3', color: AVATAR_COLORS[2],
+    hours: { 0:null, 1:['08:00','20:00'], 2:['08:00','20:00'], 3:['08:00','20:00'], 4:['08:00','20:00'], 5:['08:00','20:00'], 6:['08:00','20:00'] } },
+];
+
+const SERVICES = [
+  { id: 's1', name: 'Corte de cabelo', price: 35, duration: 40 },
+  { id: 's2', name: 'Corte + Barba', price: 55, duration: 60 },
+  { id: 's3', name: 'Corte infantil', price: 30, duration: 40 },
+  { id: 's4', name: 'Acabamento', price: 10, duration: 10 },
+  { id: 's5', name: 'Sobrancelha', price: 15, duration: 15 },
+  { id: 's6', name: 'Barba', price: 30, duration: 30 },
+];
+
+function ymd(d) { return d.toISOString().slice(0, 10); }
+function pad(n) { return String(n).padStart(2, '0'); }
+function timeToMinutes(t) { const [h, m] = t.split(':').map(Number); return h * 60 + m; }
+function minutesToTime(m) { return pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
+function fmtWeekdayDate(d) { return d.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' }); }
+
+const today = new Date(); today.setHours(0,0,0,0);
+
+let appointments = [];
+(function seedAppointments() {
+  let idc = 1;
+  const clients = [
+    ['Cliente de teste 1', '(00) 00000-0001'], ['Cliente de teste 2', '(00) 00000-0002'],
+    ['Cliente de teste 3', '(00) 00000-0003'], ['Cliente de teste 4', '(00) 00000-0004'],
+    ['Cliente de teste 5', '(00) 00000-0005'], ['Cliente de teste 6', '(00) 00000-0006'],
+  ];
+  function addAppt(barberId, dayOffset, startTime, serviceIds, status) {
+    const d = new Date(today); d.setDate(d.getDate() + dayOffset);
+    const wd = d.getDay();
+    const barber = BARBERS.find(b => b.id === barberId);
+    if (!barber.hours[wd]) return;
+    const svcs = serviceIds.map(id => SERVICES.find(s => s.id === id));
+    const duration = svcs.reduce((a, s) => a + s.duration, 0);
+    const price = svcs.reduce((a, s) => a + s.price, 0);
+    const start = timeToMinutes(startTime);
+    const [c, phone] = clients[idc % clients.length];
+    appointments.push({
+      id: 'a' + (idc++), barberId, date: ymd(d), start, end: start + duration,
+      client: c, phone, services: svcs.map(s => s.name).join(' + '), price, status,
+    });
+  }
+  addAppt('b1', 0, '09:00', ['s1'], 'concluido');
+  addAppt('b1', 0, '11:00', ['s2'], 'agendado');
+  addAppt('b1', 0, '14:30', ['s5'], 'agendado');
+  addAppt('b1', 0, '16:00', ['s6'], 'cancelado');
+  addAppt('b1', 1, '10:00', ['s1'], 'agendado');
+  addAppt('b1', -1, '09:30', ['s2'], 'concluido');
+  addAppt('b2', 0, '10:30', ['s1'], 'agendado');
+  addAppt('b2', 0, '13:00', ['s2'], 'concluido');
+  addAppt('b2', 2, '11:00', ['s6'], 'agendado');
+  addAppt('b3', 0, '08:30', ['s3'], 'agendado');
+  addAppt('b3', 0, '09:20', ['s4'], 'concluido');
+  addAppt('b3', 0, '15:00', ['s2'], 'agendado');
+})();
+
+/* Estado */
+let state = {
+  viewMonth: new Date(today.getFullYear(), today.getMonth(), 1),
+  selectedDate: new Date(today),
+  selectedBarberId: BARBERS[0].id,
+  highlightApptId: null,
+};
+
+let modalState = { selectedServiceIds: new Set(), selectedSlot: null };
+
+/* Calendário */
+const WEEKDAYS_PT = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+
+function renderCalendar() {
+  document.getElementById('calMonthLabel').textContent =
+    state.viewMonth.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+
+  const wdWrap = document.getElementById('calWeekdays');
+  wdWrap.innerHTML = WEEKDAYS_PT.map(w => `<div class="cal-wd">${w}</div>`).join('');
+
+  const daysWrap = document.getElementById('calDays');
+  const year = state.viewMonth.getFullYear(), month = state.viewMonth.getMonth();
+  const firstDow = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  let html = '';
+  for (let i = 0; i < firstDow; i++) html += `<button class="cal-day cal-day--empty"></button>`;
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const d = new Date(year, month, day);
+    const isToday = ymd(d) === ymd(today);
+    const isSelected = ymd(d) === ymd(state.selectedDate);
+    const hasAppt = appointments.some(a => a.barberId === state.selectedBarberId && a.date === ymd(d) && a.status !== 'cancelado');
+    const cls = ['cal-day'];
+    if (isToday) cls.push('cal-day--today');
+    if (isSelected) cls.push('cal-day--selected');
+    html += `<button class="${cls.join(' ')}" data-date="${ymd(d)}">${day}${hasAppt ? '<span class="cal-dot"></span>' : ''}</button>`;
+  }
+  daysWrap.innerHTML = html;
+
+  daysWrap.querySelectorAll('.cal-day:not(.cal-day--empty)').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.selectedDate = new Date(btn.dataset.date + 'T00:00:00');
+      renderAll();
+    });
+  });
+}
+
+document.getElementById('calPrev').addEventListener('click', () => {
+  state.viewMonth = new Date(state.viewMonth.getFullYear(), state.viewMonth.getMonth() - 1, 1);
+  renderCalendar();
+});
+document.getElementById('calNext').addEventListener('click', () => {
+  state.viewMonth = new Date(state.viewMonth.getFullYear(), state.viewMonth.getMonth() + 1, 1);
+  renderCalendar();
+});
+
+/* Seleção de barbeiro */
+function renderBarberPicker() {
+  const wrap = document.getElementById('barberChips');
+  wrap.innerHTML = BARBERS.map(b => `
+    <button class="chip ${b.id === state.selectedBarberId ? 'active' : ''}" data-id="${b.id}">
+      <span class="avatar" style="background:${b.color}">${b.name[0]}</span>${b.name}
+    </button>
+  `).join('');
+  wrap.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      state.selectedBarberId = chip.dataset.id;
+      renderAll();
+    });
+  });
+
+  const barber = BARBERS.find(b => b.id === state.selectedBarberId);
+  const wd = state.selectedDate.getDay();
+  const hours = barber.hours[wd];
+  const detail = document.getElementById('barberDetail');
+  detail.innerHTML = `
+    <span class="avatar avatar-lg" style="background:${barber.color}">${barber.name[0]}</span>
+    <div>
+      <p class="barber-detail-name">${barber.name}</p>
+      <p class="barber-detail-hours ${hours ? '' : 'warn'}">
+        ${hours ? `${fmtWeekdayDate(state.selectedDate)}: ${hours[0]} – ${hours[1]}` : `Não trabalha ${fmtWeekdayDate(state.selectedDate)}`}
+      </p>
+    </div>
+  `;
+}
+
+/* Lista de agendamentos */
+function getDayAppointments() {
+  return appointments
+    .filter(a => a.barberId === state.selectedBarberId && a.date === ymd(state.selectedDate))
+    .sort((a, b) => a.start - b.start);
+}
+
+function statusLabel(s) { return { agendado: 'Agendado', concluido: 'Concluído', cancelado: 'Cancelado' }[s]; }
+
+function renderApptList() {
+  const barber = BARBERS.find(b => b.id === state.selectedBarberId);
+  const wd = state.selectedDate.getDay();
+  const works = !!barber.hours[wd];
+  const list = getDayAppointments();
+  document.getElementById('apptCount').textContent = list.length;
+
+  const wrap = document.getElementById('apptList');
+
+  if (!works) {
+    wrap.innerHTML = `
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 3v3M16 3v3M5 21 19 7"/></svg>
+        <p class="empty-title">Este barbeiro não atende neste dia</p>
+        <p>Selecione outra data ou outro profissional.</p>
+      </div>`;
+    return;
+  }
+  if (list.length === 0) {
+    wrap.innerHTML = `
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 3v3M16 3v3"/></svg>
+        <p class="empty-title">Nenhum agendamento para este dia</p>
+        <p>Clique em "Novo Agendamento" para marcar o primeiro horário.</p>
+      </div>`;
+    return;
+  }
+
+  wrap.innerHTML = list.map(a => `
+    <div class="appt-card status-${a.status} ${a.id === state.highlightApptId ? 'highlight' : ''}" data-id="${a.id}">
+      <div>
+        <div class="appt-time">${minutesToTime(a.start)} – ${minutesToTime(a.end)}</div>
+        <div class="appt-client">${a.client}</div>
+        <p class="appt-meta">${a.services} · ${a.phone}</p>
+      </div>
+      <div class="appt-right">
+        <span class="badge status-${a.status}">${statusLabel(a.status)}</span>
+        <span class="appt-price">R$ ${a.price.toFixed(2)}</span>
+        <div class="appt-actions">
+          <button class="icon-btn" data-action="conclude" data-id="${a.id}" ${a.status !== 'agendado' ? 'disabled' : ''} aria-label="Concluir">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </button>
+          <button class="icon-btn" data-action="cancel" data-id="${a.id}" ${a.status !== 'agendado' ? 'disabled' : ''} aria-label="Cancelar">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  wrap.querySelectorAll('.appt-card').forEach(card => {
+    card.addEventListener('mouseenter', () => { state.highlightApptId = card.dataset.id; renderTimeline(); highlightApptCard(); });
+    card.addEventListener('mouseleave', () => { state.highlightApptId = null; renderTimeline(); highlightApptCard(); });
+  });
+  wrap.querySelectorAll('[data-action="conclude"]').forEach(btn => btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const appt = appointments.find(a => a.id === btn.dataset.id);
+    if (appt) appt.status = 'concluido';
+    renderAll();
+  }));
+  wrap.querySelectorAll('[data-action="cancel"]').forEach(btn => btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const appt = appointments.find(a => a.id === btn.dataset.id);
+    if (appt) appt.status = 'cancelado';
+    renderAll();
+  }));
+}
+
+function highlightApptCard() {
+  document.querySelectorAll('.appt-card').forEach(c => {
+    c.classList.toggle('highlight', c.dataset.id === state.highlightApptId);
+  });
+}
+
+/* Linha do tempo */
+const PX_PER_MIN = 1.4;
+
+function renderTimeline() {
+  const barber = BARBERS.find(b => b.id === state.selectedBarberId);
+  const wd = state.selectedDate.getDay();
+  const hours = barber.hours[wd];
+  const wrap = document.getElementById('timelineWrap');
+
+  if (!hours) {
+    wrap.innerHTML = `
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 3v3M16 3v3M5 21 19 7"/></svg>
+        <p class="empty-title">Este barbeiro não atende neste dia</p>
+        <p>Não há horário de trabalho configurado.</p>
+      </div>`;
+    return;
+  }
+
+  const startMin = timeToMinutes(hours[0]);
+  const endMin = timeToMinutes(hours[1]);
+  const totalHeight = (endMin - startMin) * PX_PER_MIN;
+
+  let html = `<div class="timeline" id="timelineTrack" style="height:${totalHeight}px">`;
+
+  for (let m = Math.ceil(startMin / 60) * 60; m <= endMin; m += 60) {
+    const top = (m - startMin) * PX_PER_MIN;
+    html += `<div class="tl-hour" style="top:${top}px">${minutesToTime(m)}</div>`;
+    html += `<div class="tl-gridline" style="top:${top}px"></div>`;
+  }
+
+  html += `<div class="tl-free-hint" id="freeHint"></div>`;
+
+  getDayAppointments().forEach(a => {
+    const top = (a.start - startMin) * PX_PER_MIN;
+    const height = Math.max((a.end - a.start) * PX_PER_MIN, 22);
+    html += `
+      <div class="tl-block status-${a.status} ${a.id === state.highlightApptId ? 'highlight' : ''}" data-id="${a.id}" style="top:${top}px; height:${height}px;">
+        <div class="tl-block-title status-${a.status}">${a.client}</div>
+        <div class="tl-block-time">${minutesToTime(a.start)} – ${minutesToTime(a.end)}</div>
+      </div>`;
+  });
+
+  html += `</div>`;
+  wrap.innerHTML = html;
+
+  const track = document.getElementById('timelineTrack');
+  const hint = document.getElementById('freeHint');
+
+  track.addEventListener('mousemove', (e) => {
+    const rect = track.getBoundingClientRect();
+    const y = e.clientY - rect.top;
+    const overBlock = e.target.closest('.tl-block');
+    if (overBlock) { hint.style.opacity = 0; return; }
+    const snapped = Math.round((y / PX_PER_MIN + startMin) / 15) * 15;
+    if (snapped < startMin || snapped > endMin - 5) { hint.style.opacity = 0; return; }
+    const top = (snapped - startMin) * PX_PER_MIN;
+    hint.style.top = top + 'px';
+    hint.style.height = (30 * PX_PER_MIN) + 'px';
+    hint.textContent = minutesToTime(snapped);
+    hint.style.opacity = 1;
+  });
+  track.addEventListener('mouseleave', () => { hint.style.opacity = 0; });
+
+  track.addEventListener('click', (e) => {
+    if (e.target.closest('.tl-block')) return;
+    const rect = track.getBoundingClientRect();
+    const y = e.clientY - rect.top;
+    const snapped = Math.round((y / PX_PER_MIN + startMin) / 15) * 15;
+    if (snapped < startMin || snapped > endMin) return;
+    openModal({ prefillTime: minutesToTime(snapped) });
+  });
+
+  wrap.querySelectorAll('.tl-block').forEach(block => {
+    block.addEventListener('mouseenter', () => { state.highlightApptId = block.dataset.id; highlightApptCard(); highlightTlBlock(); });
+    block.addEventListener('mouseleave', () => { state.highlightApptId = null; highlightApptCard(); highlightTlBlock(); });
+  });
+}
+
+function highlightTlBlock() {
+  document.querySelectorAll('.tl-block').forEach(b => {
+    b.classList.toggle('highlight', b.dataset.id === state.highlightApptId);
+  });
+}
+
+/* Modal de novo agendamento */
+const overlay = document.getElementById('modalOverlay');
+
+function openModal(opts = {}) {
+  modalState = { selectedServiceIds: new Set(), selectedSlot: opts.prefillTime || null };
+
+  const barberSel = document.getElementById('fBarber');
+  barberSel.innerHTML = BARBERS.map(b => `<option value="${b.id}" ${b.id === state.selectedBarberId ? 'selected' : ''}>${b.name}</option>`).join('');
+  barberSel.onchange = renderSlots;
+
+  document.getElementById('fDate').value = ymd(state.selectedDate);
+  document.getElementById('fDate').onchange = renderSlots;
+  document.getElementById('fClientName').value = '';
+  document.getElementById('fClientPhone').value = '';
+  document.getElementById('formError').style.display = 'none';
+
+  const svcWrap = document.getElementById('fServices');
+  svcWrap.innerHTML = SERVICES.map(s => `
+    <label class="service-opt">
+      <input type="checkbox" data-id="${s.id}">
+      <span class="svc-name">${s.name}</span>
+      <span class="svc-meta">${s.duration} min · R$ ${s.price.toFixed(2)}</span>
+    </label>
+  `).join('');
+  svcWrap.querySelectorAll('input').forEach(cb => cb.addEventListener('change', () => {
+    if (cb.checked) modalState.selectedServiceIds.add(cb.dataset.id);
+    else modalState.selectedServiceIds.delete(cb.dataset.id);
+    updateModalSummary();
+    renderSlots();
+  }));
+
+  updateModalSummary();
+  renderSlots();
+  overlay.classList.add('open');
+}
+
+function closeModal() { overlay.classList.remove('open'); }
+document.getElementById('modalClose').addEventListener('click', closeModal);
+overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
+document.getElementById('btnNewFromHeader').addEventListener('click', () => openModal());
+
+function getSelectedServices() {
+  return SERVICES.filter(s => modalState.selectedServiceIds.has(s.id));
+}
+
+function updateModalSummary() {
+  const svcs = getSelectedServices();
+  const duration = svcs.reduce((a, s) => a + s.duration, 0);
+  const price = svcs.reduce((a, s) => a + s.price, 0);
+  document.getElementById('sumDuration').textContent = duration + ' min';
+  document.getElementById('sumPrice').textContent = 'R$ ' + price.toFixed(2);
+}
+
+function renderSlots() {
+  const barberId = document.getElementById('fBarber').value;
+  const barber = BARBERS.find(b => b.id === barberId);
+  const dateStr = document.getElementById('fDate').value;
+  const date = new Date(dateStr + 'T00:00:00');
+  const wd = date.getDay();
+  const hours = barber.hours[wd];
+  const wrap = document.getElementById('fSlots');
+  const duration = getSelectedServices().reduce((a, s) => a + s.duration, 0);
+
+  if (!hours) {
+    wrap.innerHTML = `<p style="font-size:13px;color:var(--text-muted);margin:0;">Este barbeiro não atende nesta data.</p>`;
+    return;
+  }
+  if (duration === 0) {
+    wrap.innerHTML = `<p style="font-size:13px;color:var(--text-muted);margin:0;">Selecione ao menos um serviço para ver os horários.</p>`;
+    return;
+  }
+
+  const startMin = timeToMinutes(hours[0]);
+  const endMin = timeToMinutes(hours[1]);
+  const dayAppts = appointments.filter(a => a.barberId === barberId && a.date === dateStr && a.status !== 'cancelado');
+
+  let html = '';
+  for (let t = startMin; t + duration <= endMin; t += 15) {
+    const conflict = dayAppts.some(a => t < a.end && (t + duration) > a.start);
+    const label = minutesToTime(t);
+    html += `<button type="button" class="slot ${modalState.selectedSlot === label ? 'selected' : ''}" data-slot="${label}" ${conflict ? 'disabled' : ''}>${label}</button>`;
+  }
+  wrap.innerHTML = html || `<p style="font-size:13px;color:var(--text-muted);margin:0;">Nenhum horário livre nesta data.</p>`;
+
+  wrap.querySelectorAll('.slot:not(:disabled)').forEach(btn => btn.addEventListener('click', () => {
+    modalState.selectedSlot = btn.dataset.slot;
+    document.getElementById('formError').style.display = 'none';
+    renderSlots();
+  }));
+}
+
+document.getElementById('btnSaveAppt').addEventListener('click', () => {
+  const name = document.getElementById('fClientName').value.trim();
+  const phone = document.getElementById('fClientPhone').value.trim();
+  const barberId = document.getElementById('fBarber').value;
+  const dateStr = document.getElementById('fDate').value;
+  const svcs = getSelectedServices();
+  const errEl = document.getElementById('formError');
+
+  if (!name || !phone || svcs.length === 0 || !modalState.selectedSlot) {
+    errEl.textContent = !modalState.selectedSlot
+      ? 'Selecione um horário disponível antes de salvar.'
+      : 'Preencha o cliente, telefone e ao menos um serviço.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  const start = timeToMinutes(modalState.selectedSlot);
+  const duration = svcs.reduce((a, s) => a + s.duration, 0);
+  const price = svcs.reduce((a, s) => a + s.price, 0);
+
+  appointments.push({
+    id: 'a' + Date.now(), barberId, date: dateStr, start, end: start + duration,
+    client: name, phone, services: svcs.map(s => s.name).join(' + '), price, status: 'agendado',
+  });
+
+  state.selectedBarberId = barberId;
+  state.selectedDate = new Date(dateStr + 'T00:00:00');
+  closeModal();
+  renderAll();
+});
+
+/* Renderização */
+function renderAll() {
+  renderCalendar();
+  renderBarberPicker();
+  renderApptList();
+  renderTimeline();
+}
+renderAll();
+</script>
+</body>
+</html>

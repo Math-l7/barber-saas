@@ -1,0 +1,68 @@
+<div class="working-hours-overlay" (click)="onOverlayClick($event)">
+	<section class="working-hours-drawer" role="dialog" aria-modal="true" aria-labelledby="working-hours-title">
+		<header class="drawer-header">
+			<div>
+				<h2 id="working-hours-title">Configuração de Horários</h2>
+				<p>Defina os períodos de trabalho de {{ barber?.name }}.</p>
+			</div>
+			<button type="button" class="close-button" aria-label="Fechar configuração de horários" (click)="onCancel()">
+				<app-icon name="x" [size]="'18px'"></app-icon>
+			</button>
+		</header>
+
+		<div class="drawer-content">
+			<div class="barber-summary">
+				<span class="barber-avatar" aria-hidden="true">
+					<img *ngIf="barber?.staffPhotoUrl" [src]="barber?.staffPhotoUrl" [alt]="barber?.name" />
+					<ng-container *ngIf="barber && !barber.staffPhotoUrl">{{ getInitials(barber.name) }}</ng-container>
+				</span>
+				<div>
+					<strong>{{ barber?.name }}</strong>
+					<span>Horários de atendimento</span>
+				</div>
+			</div>
+
+			<div class="days-heading">
+				<span>DIAS DA SEMANA</span>
+				<span class="heading-hint">Selecione um dia para replicar</span>
+			</div>
+
+			<p *ngIf="isLoading" class="working-hours-state">Carregando horários...</p>
+			<p *ngIf="!isLoading && errorMessage" class="working-hours-state validation-message" role="alert">{{ errorMessage }}</p>
+
+			<div class="days-list" *ngIf="!isLoading && !errorMessage">
+				<article class="day-card" *ngFor="let day of days">
+					<div class="day-main">
+						<label class="switch">
+							<input type="checkbox" [checked]="getHour(day.key).active" (change)="getHour(day.key).active = !getHour(day.key).active" />
+							<span class="slider"></span>
+						</label>
+						<div class="day-label">
+							<strong>{{ day.label }}</strong>
+							<span>{{ getHour(day.key).active ? 'Trabalhando' : 'Fechado' }}</span>
+						</div>
+						<button type="button" class="replicate-button" [attr.aria-label]="'Replicar horários de ' + day.label + ' para todos'" title="Replicar para todos" (click)="replicateDay(getHour(day.key))">
+							<span>Replicar para todos</span>
+						</button>
+					</div>
+
+					<div class="time-fields">
+						<input type="time" [disabled]="!getHour(day.key).active" [(ngModel)]="getHour(day.key).startTime" [attr.aria-label]="'Horário inicial de ' + day.label" />
+						<span>até</span>
+						<input type="time" [disabled]="!getHour(day.key).active" [(ngModel)]="getHour(day.key).endTime" [attr.aria-label]="'Horário final de ' + day.label" />
+					</div>
+				</article>
+			</div>
+
+			<p *ngIf="validationErrorMessage" class="validation-message" role="alert">{{ validationErrorMessage }}</p>
+		</div>
+
+		<footer class="drawer-footer">
+			<app-button variant="secondary" type="button" (click)="onCancel()">Cancelar</app-button>
+			<app-button variant="primary" type="button" [loading]="isSaving" [disabled]="isLoading || isSaving || !!errorMessage" (click)="onSave()">
+				<app-icon name="download" [size]="'15px'"></app-icon>
+				Salvar Configurações
+			</app-button>
+		</footer>
+	</section>
+</div>

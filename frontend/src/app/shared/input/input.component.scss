@@ -1,0 +1,129 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.input {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  color: var(--color-on-surface);
+}
+
+.input--full-width {
+  width: 100%;
+}
+
+.input__label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.input__label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-on-surface-muted, var(--color-on-surface));
+}
+
+.input__field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  padding: 0 var(--space-4);
+  min-height: 3rem;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.input__field:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 16%, transparent);
+}
+
+.input__field--has-icon {
+  padding-left: var(--space-2);
+}
+
+.input__field--error {
+  border-color: var(--color-error);
+}
+
+.input__field--disabled {
+  background: var(--color-surface-muted);
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+.input__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-on-surface-subtle);
+  flex-shrink: 0;
+}
+
+.input__control {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--color-on-surface);
+  font: inherit;
+  padding: 0;
+}
+
+.input__control:autofill,
+.input__control:-webkit-autofill,
+.input__control:-webkit-autofill:hover,
+.input__control:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--color-on-surface);
+  caret-color: var(--color-on-surface);
+  -webkit-box-shadow: 0 0 0 1000px var(--color-surface) inset;
+  box-shadow: 0 0 0 1000px var(--color-surface) inset;
+}
+
+.input__control::placeholder {
+  color: var(--color-placeholder);
+  opacity: 1;
+}
+
+.input__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--color-on-surface-subtle);
+  cursor: pointer;
+  padding: 0;
+}
+
+.input__toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.input__message {
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
+}
+
+.input__message--error {
+  color: var(--color-error);
+}
+
+.input__message--hint {
+  color: var(--color-on-surface-subtle);
+}
+
+.input--error .input__label {
+  color: var(--color-error);
+}

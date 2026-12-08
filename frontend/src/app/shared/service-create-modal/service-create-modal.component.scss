@@ -1,0 +1,278 @@
+:host {
+  display: block;
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(15, 23, 42, 0.62);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--z-modal);
+  padding: var(--space-4);
+  animation: fadeIn 0.2s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.modal-container {
+  background: var(--color-surface, #ffffff);
+  border-radius: var(--radius-lg, 1.125rem);
+  box-shadow: var(--shadow-lg);
+  width: 90%;
+  max-width: 500px;
+  animation: slideUp 0.3s ease-out;
+  display: flex;
+  flex-direction: column;
+  max-height: min(90vh, 48rem);
+  overflow-y: auto;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: var(--space-6);
+  border-bottom: 1px solid var(--color-outline);
+  gap: var(--space-4, 1rem);
+
+  .modal-header-content {
+    flex: 1;
+  }
+
+  .modal-title {
+    margin: 0;
+    font-size: 1.375rem;
+    font-weight: 800;
+    color: var(--color-on-surface, #0f172a);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .modal-description {
+    margin: var(--space-2) 0 0;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-regular);
+    color: var(--color-on-surface-muted);
+    line-height: 1.5;
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    color: var(--color-on-surface-muted, #334155);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-md, 0.875rem);
+    transition: background-color 0.2s ease, color 0.2s ease;
+
+    &:hover {
+      background-color: var(--color-surface-muted);
+      color: var(--color-on-surface, #0f172a);
+    }
+
+    &:focus {
+      outline: none;
+    }
+  }
+}
+
+.modal-body {
+  flex: 1;
+  padding: var(--space-6);
+  overflow-y: auto;
+}
+
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6, 1.5rem);
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 0.5rem);
+
+  app-input {
+    ::ng-deep .input__wrapper {
+      width: 100%;
+    }
+  }
+}
+
+.status-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 0.5rem);
+}
+
+.status-field-label {
+  color: var(--color-on-surface, #0f172a);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.status-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3, 0.75rem);
+  width: fit-content;
+  color: var(--color-on-surface-muted, #334155);
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.status-toggle input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.status-toggle-track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 42px;
+  height: 24px;
+  padding: 3px;
+  border-radius: 999px;
+  background-color: var(--mat-sys-outline, #cbd5e1);
+  transition: background-color 0.2s ease;
+}
+
+.status-toggle-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+  transition: transform 0.2s ease;
+}
+
+.status-toggle input:checked + .status-toggle-track {
+  background-color: #16a34a;
+}
+
+.status-toggle input:checked + .status-toggle-track .status-toggle-thumb {
+  transform: translateX(18px);
+}
+
+.status-toggle input:focus-visible + .status-toggle-track {
+  outline: 3px solid rgba(22, 163, 74, 0.25);
+  outline-offset: 2px;
+}
+
+.status-toggle-text {
+  min-width: 54px;
+}
+
+.form-hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-on-surface-muted, #334155);
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.error-message {
+  padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
+  background-color: var(--color-error-soft);
+  border: 1px solid #fecaca;
+  color: var(--color-error);
+  font-size: var(--font-size-sm);
+  border-radius: var(--radius-md, 0.875rem);
+  animation: slideDown 0.2s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-4, 1rem);
+  padding: var(--space-5) var(--space-6);
+  border-top: 1px solid var(--color-outline);
+
+  app-button {
+    ::ng-deep button {
+      min-width: 120px;
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .modal-container {
+    width: 95%;
+    max-width: none;
+  }
+
+  .modal-header {
+    padding: var(--space-6, 1.5rem);
+    flex-direction: column;
+    align-items: flex-start;
+
+    .modal-title {
+      font-size: 1.25rem;
+    }
+
+    .modal-close {
+      align-self: flex-end;
+      margin-top: calc(var(--space-6, 1.5rem) * -1);
+      margin-right: calc(var(--space-6, 1.5rem) * -1);
+    }
+  }
+
+  .modal-body {
+    padding: var(--space-6, 1.5rem);
+  }
+
+  .modal-footer {
+    padding: var(--space-6, 1.5rem);
+    flex-direction: column;
+    gap: var(--space-3, 0.75rem);
+
+    app-button {
+      width: 100%;
+    }
+  }
+}

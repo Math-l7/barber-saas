@@ -1,0 +1,27 @@
+<button
+  class="button"
+  [class.button--primary]="variant === 'primary'"
+  [class.button--secondary]="variant === 'secondary'"
+  [class.button--outline]="variant === 'outline'"
+  [class.button--ghost]="variant === 'ghost'"
+  [class.button--danger]="variant === 'danger'"
+  [class.button--sm]="size === 'sm'"
+  [class.button--md]="size === 'md'"
+  [class.button--lg]="size === 'lg'"
+  [class.button--full-width]="fullWidth"
+  [class.button--loading]="loading"
+  [type]="type"
+  [disabled]="disabled || loading"
+  [attr.form]="form || null"
+  [attr.aria-label]="ariaLabel || null"
+  [attr.aria-busy]="loading ? 'true' : null"
+  [attr.aria-disabled]="disabled || loading ? 'true' : null"
+>
+  <span class="button__content">
+    <ng-content></ng-content>
+  </span>
+
+  @if (loading) {
+    <span class="button__spinner" aria-hidden="true"></span>
+  }
+</button>

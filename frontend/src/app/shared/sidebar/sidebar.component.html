@@ -1,0 +1,49 @@
+<aside class="sidebar" [class.collapsed]="collapsed">
+  <div class="sidebar-brand">
+    <button class="brand-button" type="button" (click)="navigate('/dashboard')">
+      <span class="brand-badge brand-badge--filled" aria-hidden="true">
+        <app-icon name="scissors" [size]="'18px'"></app-icon>
+      </span>
+
+      <span class="brand-info" *ngIf="!collapsed">
+        <span class="brand-title">BarberFlow</span>
+        <span class="brand-subtitle">Gestão para barbearias</span>
+      </span>
+    </button>
+  </div>
+
+  <nav class="menu-wrapper" aria-label="Menu principal">
+    <ul class="menu" role="menu">
+      <li
+        *ngFor="let item of menu"
+        role="menuitem"
+        [class.active]="isActive(item.route)"
+        [attr.aria-current]="isActive(item.route) ? 'page' : null"
+      >
+        <button
+          type="button"
+          class="menu-button"
+          [attr.aria-label]="collapsed ? item.label : null"
+          (click)="navigate(item.route)"
+        >
+          <span class="icon-box" aria-hidden="true">
+            <app-icon [name]="item.icon"></app-icon>
+          </span>
+
+          <span class="label" *ngIf="!collapsed">{{ item.label }}</span>
+        </button>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="footer-actions">
+      <button class="logout-btn" type="button" [attr.aria-label]="collapsed ? 'Sair' : null" (click)="onLogout()">
+        <span class="logout-icon">
+          <app-icon name="log-out"></app-icon>
+        </span>
+        <span class="logout-label" *ngIf="!collapsed">Sair</span>
+      </button>
+    </div>
+  </div>
+</aside>

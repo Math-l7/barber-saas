@@ -1,0 +1,123 @@
+<main class="dashboard-page" aria-labelledby="dashboard-title">
+  <header class="dashboard-header">
+    <div class="dashboard-heading">
+      <span class="dashboard-eyebrow">{{ dateLabel }}</span>
+      <h1 id="dashboard-title">{{ greeting }}</h1>
+      <p>Confira o movimento da sua barbearia e organize o dia.</p>
+    </div>
+    <a class="dashboard-primary-action" routerLink="/schedules" [queryParams]="{ novo: true }">
+      <span>Novo agendamento</span>
+    </a>
+  </header>
+
+  @if (isLoading) {
+    <section class="metrics-grid" aria-label="Carregando indicadores">
+      @for (placeholder of [1, 2, 3, 4]; track placeholder) {
+        <div class="metric-card metric-skeleton" aria-hidden="true">
+          <span></span><strong></strong><small></small>
+        </div>
+      }
+    </section>
+    <section class="dashboard-panels dashboard-skeleton" aria-hidden="true">
+      <div class="dashboard-panel"></div>
+      <div class="dashboard-panel"></div>
+    </section>
+  } @else if (errorMessage) {
+    <section class="dashboard-error" role="alert">
+      <div>
+        <strong>Não conseguimos carregar seu resumo</strong>
+        <p>{{ errorMessage }}</p>
+      </div>
+      <button type="button" class="retry-button" (click)="loadDashboard()">Tentar novamente</button>
+    </section>
+  } @else {
+    <section class="metrics-grid" aria-label="Resumo dos agendamentos de hoje">
+      @for (metric of metrics; track metric.label) {
+        <article class="metric-card">
+          <div class="metric-topline">
+            <span class="metric-label">{{ metric.label }}</span>
+            <span class="metric-icon" [class]="'metric-icon tone-' + metric.tone">
+              <app-icon [name]="metric.icon" size="18px"></app-icon>
+            </span>
+          </div>
+          <strong class="metric-value">{{ metric.value }}</strong>
+          <span class="metric-description">{{ metric.description }}</span>
+        </article>
+      }
+    </section>
+
+    <section class="dashboard-panels">
+      <article class="dashboard-panel appointments-panel" aria-labelledby="upcoming-title">
+        <header class="panel-header">
+          <div>
+            <span class="panel-eyebrow">Sua agenda</span>
+            <h2 id="upcoming-title">Próximos atendimentos</h2>
+          </div>
+          <a class="panel-link" routerLink="/schedules">
+            Ver agenda <app-icon name="chevron-right" size="14px"></app-icon>
+          </a>
+        </header>
+
+        @if (upcomingAppointments.length) {
+          <div class="upcoming-list">
+            @for (appointment of upcomingAppointments; track appointment.id) {
+              <article class="upcoming-item">
+                <time class="appointment-time" [attr.datetime]="appointment.startAt">
+                  {{ formatTime(appointment.startAt) }}
+                </time>
+                <div class="appointment-details">
+                  <strong>{{ appointment.customerName }}</strong>
+                  <span>{{ appointment.services.join(' · ') }}</span>
+                  <small>{{ appointment.staffName }}</small>
+                </div>
+                <span class="status-badge" [class]="'status-' + appointment.status.toLowerCase()">
+                  {{ statusLabel(appointment.status) }}
+                </span>
+              </article>
+            }
+          </div>
+        } @else {
+          <div class="panel-empty">
+            <span class="empty-icon"><app-icon name="calendar" size="21px"></app-icon></span>
+            <strong>Nenhum atendimento próximo</strong>
+            <p>Quando houver novos horários para hoje, eles aparecerão aqui.</p>
+            <a routerLink="/schedules" [queryParams]="{ novo: true }">Criar agendamento</a>
+          </div>
+        }
+      </article>
+
+      <article class="dashboard-panel barbers-panel" aria-labelledby="barbers-title">
+        <header class="panel-header">
+          <div>
+            <span class="panel-eyebrow">Equipe</span>
+            <h2 id="barbers-title">Atendimentos por barbeiro</h2>
+          </div>
+          <span class="team-icon"><app-icon name="users-round" size="19px"></app-icon></span>
+        </header>
+
+        @if (barberSummaries.length) {
+          <div class="barber-list">
+            @for (barber of barberSummaries; track barber.name) {
+              <div class="barber-summary">
+                <div class="barber-summary-heading">
+                  <span class="barber-avatar">{{ barber.name.charAt(0) }}</span>
+                  <strong>{{ barber.name }}</strong>
+                  <span class="barber-count">{{ barber.count }} {{ barber.count === 1 ? 'atendimento' : 'atendimentos' }}</span>
+                </div>
+                <div class="barber-progress" role="progressbar" [attr.aria-label]="'Atendimentos de ' + barber.name" [attr.aria-valuenow]="barber.count" [attr.aria-valuemin]="0" [attr.aria-valuemax]="barberSummaries[0].count">
+                  <span [style.width.%]="barber.percentage"></span>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="panel-empty barber-empty">
+            <span class="empty-icon"><app-icon name="users-round" size="21px"></app-icon></span>
+            <strong>A equipe ainda não tem atendimentos hoje</strong>
+            <p>Os agendamentos serão distribuídos por barbeiro aqui.</p>
+          </div>
+        }
+      </article>
+    </section>
+  }
+</main>

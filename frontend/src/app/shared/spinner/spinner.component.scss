@@ -1,0 +1,80 @@
+:host {
+  display: inline-block;
+}
+
+.spinner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spinner--centered {
+  width: 100%;
+  min-height: 4rem;
+}
+
+.spinner__circle {
+  display: block;
+  border-radius: 50%;
+  border-style: solid;
+  border-color: transparent;
+  animation: spinner-rotate 0.75s linear infinite;
+  border-right-color: color-mix(in srgb, currentColor 18%, transparent);
+  box-sizing: border-box;
+}
+
+.spinner--thin .spinner__circle {
+  border-width: 2px;
+}
+
+.spinner--regular .spinner__circle {
+  border-width: 3px;
+}
+
+.spinner--xs .spinner__circle {
+  width: 14px;
+  height: 14px;
+}
+
+.spinner--sm .spinner__circle {
+  width: 20px;
+  height: 20px;
+}
+
+.spinner--md .spinner__circle {
+  width: 32px;
+  height: 32px;
+}
+
+.spinner--lg .spinner__circle {
+  width: 48px;
+  height: 48px;
+}
+
+.spinner--color-primary .spinner__circle {
+  border-top-color: var(--color-primary);
+}
+
+.spinner--color-on-primary .spinner__circle {
+  border-top-color: var(--color-on-primary);
+}
+
+.spinner--color-current .spinner__circle {
+  border-top-color: currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner__circle {
+    animation: none;
+  }
+}
+
+@keyframes spinner-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}

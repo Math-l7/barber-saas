@@ -1,0 +1,200 @@
+<div class="barbers-page">
+	<div class="barbers-header">
+		<div class="barbers-header-top">
+			<div class="title-block">
+				<h1 class="page-title">Barbeiros</h1>
+				<p class="page-subtitle">
+					Gerencie sua equipe, horários e disponibilidade dos profissionais.
+				</p>
+			</div>
+
+			<div class="header-actions">
+				<app-button
+					class="barbers-action new-btn"
+					variant="primary"
+					type="button"
+					[ariaLabel]="'Adicionar novo barbeiro'"
+					(click)="onAddBarber()"
+				>
+					<span>Adicionar Barbeiro</span>
+				</app-button>
+			</div>
+		</div>
+
+		<div class="barbers-header-bottom">
+			<div class="search-panel" role="search">
+				<div class="search-inner">
+					<app-icon name="search" class="search-icon" [size]="'16px'"></app-icon>
+					<input
+						type="search"
+						class="search-input"
+						placeholder="Buscar barbeiro por nome..."
+						[(ngModel)]="filterText"
+						(input)="applyFilter()"
+						aria-label="Pesquisar barbeiros"
+					/>
+				</div>
+
+				<div class="search-actions">
+					<div class="actions-cell status-filter-wrapper">
+						<app-button
+							class="barbers-action categories-btn"
+							variant="outline"
+							type="button"
+							[ariaLabel]="'Filtrar por status'"
+							[attr.aria-expanded]="isStatusFilterOpen"
+							(click)="toggleStatusFilter()"
+						>
+							<app-icon name="filter" [size]="'14px'"></app-icon>
+							<span>{{ statusFilterLabel }}</span>
+						</app-button>
+
+						<div
+							*ngIf="isStatusFilterOpen"
+							class="row-action-menu"
+							role="menu"
+							aria-label="Filtrar por status"
+							(click)="$event.stopPropagation()"
+						>
+							<button type="button" class="action-menu-item" (click)="selectStatusFilter('all')">Todos os status</button>
+							<button type="button" class="action-menu-item" (click)="selectStatusFilter('active')">Ativos</button>
+							<button type="button" class="action-menu-item" (click)="selectStatusFilter('inactive')">Inativos</button>
+						</div>
+					</div>
+
+					<div class="results-count">Mostrando {{ filteredBarbers.length }} profissionais</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<app-barber-create-modal
+		*ngIf="isModalOpen"
+		[mode]="modalMode"
+		[barberToEdit]="editingBarber"
+		[isSaving]="isSaving"
+		[saveErrorMessage]="modalErrorMessage"
+		(close)="closeModal()"
+		(barberCreated)="onBarberCreated($event)"
+		(barberUpdated)="onBarberUpdated($event)"
+	></app-barber-create-modal>
+
+	<app-staff-working-hours-drawer
+		*ngIf="isScheduleDrawerOpen && selectedBarber"
+		[barber]="selectedBarber"
+		[workingHours]="getWorkingHours()"
+		[isLoading]="isScheduleLoading"
+		[isSaving]="isScheduleSaving"
+		[errorMessage]="scheduleErrorMessage"
+		(close)="closeScheduleDrawer()"
+		(save)="saveWorkingHours($event)"
+	></app-staff-working-hours-drawer>
+
+	<div class="barbers-table-section">
+		<table class="barbers-table" aria-label="Lista de barbeiros">
+			<thead>
+				<tr>
+					<th scope="col">Nome</th>
+					<th scope="col">Telefone</th>
+					<th scope="col">Horário de trabalho</th>
+					<th scope="col">Status</th>
+					<th scope="col" class="actions-col">Ações</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr *ngIf="isLoading">
+					<td class="barbers-state-cell" colspan="5">Carregando barbeiros...</td>
+				</tr>
+
+				<tr *ngIf="!isLoading && hasError">
+					<td class="barbers-state-cell barbers-error-state" colspan="5">
+						Não foi possível carregar os barbeiros.
+						<button type="button" class="retry-button" (click)="loadBarbers()">Tentar novamente</button>
+					</td>
+				</tr>
+
+				<tr *ngIf="!isLoading && !hasError && filteredBarbers.length === 0">
+					<td class="barbers-state-cell" colspan="5">Nenhum barbeiro encontrado.</td>
+				</tr>
+
+				<tr *ngFor="let barber of filteredBarbers">
+					<td class="name-cell">
+						<span class="barber-name-cell">
+							<span class="barber-avatar" aria-hidden="true">
+								<img *ngIf="barber.staffPhotoUrl" [src]="barber.staffPhotoUrl" [alt]="barber.name" />
+								<ng-container *ngIf="!barber.staffPhotoUrl">{{ getInitials(barber.name) }}</ng-container>
+							</span>
+							<span>{{ barber.name }}</span>
+						</span>
+					</td>
+					<td>
+						<span class="detail-cell">
+							<app-icon name="phone" [size]="'14px'"></app-icon>
+							<span>{{ barber.phone }}</span>
+						</span>
+					</td>
+					<td>
+						<div class="weekly-hours" [attr.aria-label]="'Horários de trabalho de ' + barber.name">
+							<span class="weekly-hour-day" *ngFor="let day of workingDays">
+								<span class="weekly-hour-label">{{ day.shortLabel }}</span>
+								<span
+									class="weekly-hour-dot"
+									[class.is-active]="getWorkingHourForDay(barber, day.key)?.active"
+									[attr.title]="getWorkingHourTooltip(barber, day)"
+									[attr.aria-label]="getWorkingHourTooltip(barber, day)"
+								></span>
+							</span>
+						</div>
+					</td>
+					<td>
+						<span class="status-pill" [class.is-inactive]="!barber.active">
+							<span class="status-dot"></span>
+							<span>{{ barber.active ? 'Ativo' : 'Inativo' }}</span>
+						</span>
+					</td>
+					<td class="actions-col">
+						<div class="actions-cell">
+							<button class="action-icon-button schedule-action" type="button" aria-label="Ver horários de {{ barber.name }}" title="Ver horários" (click)="onBarberSchedule(barber)">
+								<app-icon name="calendar" [size]="'16px'"></app-icon>
+							</button>
+							<button class="action-icon-button edit-action" type="button" aria-label="Editar barbeiro {{ barber.name }}" title="Editar barbeiro" (click)="onEditBarber(barber)">
+								<app-icon name="edit" [size]="'16px'"></app-icon>
+							</button>
+						<button class="action-icon-button delete-action" type="button" aria-label="Excluir barbeiro {{ barber.name }}" title="Excluir barbeiro" (click)="onDeleteBarber(barber)">
+							<app-icon name="trash" [size]="'16px'"></app-icon>
+							</button>
+						</div>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+
+	<div
+		*ngIf="isDeleteConfirmOpen"
+		class="delete-confirmation-overlay"
+		(click)="closeDeleteConfirm()"
+	>
+		<div class="delete-confirmation-modal" (click)="$event.stopPropagation()">
+			<div class="delete-confirmation-header">
+				<h3>Excluir barbeiro</h3>
+			</div>
+
+			<p class="delete-confirmation-text">
+				Deseja realmente excluir o barbeiro <strong>{{ barberToDelete?.name }}</strong>?
+				Esta ação não pode ser desfeita.
+			</p>
+
+			<div class="delete-confirmation-actions">
+				<app-button variant="secondary" type="button" (click)="closeDeleteConfirm()">
+					Cancelar
+				</app-button>
+
+				<app-button variant="danger" type="button" (click)="confirmDeleteBarber()">
+					Excluir
+				</app-button>
+			</div>
+		</div>
+	</div>
+
+</div>

@@ -1,0 +1,198 @@
+<div class="services-page">
+  <div class="services-header">
+    <div class="services-header-top">
+      <div class="title-block">
+        <h1 class="page-title">Serviços</h1>
+        <p class="page-subtitle">
+          Gerencie o catálogo de serviços, preços e durações oferecidos pela sua barbearia.
+        </p>
+      </div>
+
+      <div class="header-actions">
+        <app-button
+          class="services-action new-btn"
+          variant="primary"
+          type="button"
+          [ariaLabel]="'Adicionar novo serviço'"
+          (click)="onNewService()"
+        >
+          <span>Novo Serviço</span>
+        </app-button>
+      </div>
+    </div>
+
+    <div class="services-header-bottom">
+      <div class="search-panel" role="search">
+        <div class="search-inner">
+          <app-icon name="search" class="search-icon" [size]="'16px'"></app-icon>
+          <input
+            type="search"
+            class="search-input"
+            placeholder="Filtrar serviços por nome..."
+            [(ngModel)]="filterText"
+            (input)="applyFilter()"
+            aria-label="Pesquisar serviços"
+          />
+        </div>
+
+        <div class="search-actions">
+          <div class="actions-cell status-filter-wrapper">
+            <app-button
+              class="services-action categories-btn"
+              variant="outline"
+              type="button"
+              [ariaLabel]="'Filtrar por status'"
+              [attr.aria-expanded]="isStatusFilterOpen"
+              (click)="toggleStatusFilter()"
+            >
+              <app-icon name="filter" [size]="'14px'"></app-icon>
+              <span>{{ statusFilterLabel }}</span>
+            </app-button>
+
+            <div
+              *ngIf="isStatusFilterOpen"
+              class="row-action-menu"
+              role="menu"
+              aria-label="Filtrar por status"
+              (click)="$event.stopPropagation()"
+            >
+              <button
+                type="button"
+                class="action-menu-item"
+                (click)="selectStatusFilter('all')"
+              >
+                Todos os status
+              </button>
+              <button
+                type="button"
+                class="action-menu-item"
+                (click)="selectStatusFilter('active')"
+              >
+                Ativos
+              </button>
+              <button
+                type="button"
+                class="action-menu-item"
+                (click)="selectStatusFilter('inactive')"
+              >
+                Inativos
+              </button>
+            </div>
+          </div>
+
+          <div class="results-count">Mostrando {{ filteredServices.length }} serviços</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="services-table-section">
+    <table class="services-table" aria-label="Lista de serviços">
+      <thead>
+        <tr>
+          <th scope="col">Nome do Serviço</th>
+          <th scope="col">Preço</th>
+          <th scope="col">Duração</th>
+          <th scope="col">Status</th>
+          <th scope="col" class="actions-col" style="width: 130px;">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="isLoading">
+          <td class="services-state-cell" colspan="5">
+            <app-spinner size="md" label="Carregando serviços" [centered]="true"></app-spinner>
+            <span>Carregando serviços...</span>
+          </td>
+        </tr>
+
+        <tr *ngIf="!isLoading && hasError">
+          <td class="services-state-cell services-error-state" colspan="5">
+            Não foi possível carregar os serviços.
+            <button type="button" class="retry-button" (click)="loadServices()">Tentar novamente</button>
+          </td>
+        </tr>
+
+        <tr *ngIf="!isLoading && !hasError && filteredServices.length === 0">
+          <td class="services-state-cell" colspan="5">Nenhum serviço encontrado.</td>
+        </tr>
+
+        <tr *ngFor="let service of filteredServices; let i = index" [class.is-selected]="i === 1">
+          <td class="name-cell">{{ service.name }}</td>
+          <td>{{ service.price | currency: 'BRL' : 'symbol' : '1.2-2' }}</td>
+          <td>
+            <span class="duration-cell">
+              <app-icon name="clock" [size]="'14px'"></app-icon>
+              <span>{{ service.durationMinutes }} min</span>
+            </span>
+          </td>
+          <td>
+            <span class="status-pill" [class.is-inactive]="!service.active">
+              <span class="status-dot"></span>
+              <span>{{ service.active ? 'Ativo' : 'Inativo' }}</span>
+            </span>
+          </td>
+          <td class="actions-col" style="width: 130px;">
+            <div class="actions-cell">
+              <button
+                class="action-icon-button edit-action"
+                type="button"
+                aria-label="Editar serviço {{ service.name }}"
+                title="Editar serviço"
+                (click)="onEditService(service)"
+              >
+                <app-icon name="edit" [size]="'16px'"></app-icon>
+              </button>
+              <button
+                class="action-icon-button delete-action"
+                type="button"
+                aria-label="Excluir serviço {{ service.name }}"
+                title="Excluir serviço"
+                (click)="onDeleteService(service)"
+              >
+                <app-icon name="trash" [size]="'16px'"></app-icon>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <ng-content></ng-content>
+
+  <div
+    *ngIf="isDeleteConfirmOpen"
+    class="delete-confirmation-overlay"
+    (click)="closeDeleteConfirm()"
+  >
+    <div class="delete-confirmation-modal" (click)="$event.stopPropagation()">
+      <div class="delete-confirmation-header">
+        <h3>Excluir serviço</h3>
+      </div>
+
+      <p class="delete-confirmation-text">
+        Deseja realmente excluir o serviço <strong>{{ serviceToDelete?.name }}</strong>?
+        Esta ação não pode ser desfeita.
+      </p>
+
+      <div class="delete-confirmation-actions">
+        <app-button variant="secondary" type="button" (click)="closeDeleteConfirm()">
+          Cancelar
+        </app-button>
+
+        <app-button variant="danger" type="button" (click)="confirmDeleteService()">
+          Excluir
+        </app-button>
+      </div>
+    </div>
+  </div>
+
+<app-service-create-modal
+  *ngIf="isModalOpen"
+  [mode]="modalMode"
+  [serviceToEdit]="editingService"
+  (close)="closeModal()"
+  (serviceCreated)="onServiceCreated($event)"
+  (serviceUpdated)="onServiceUpdated($event)"
+></app-service-create-modal>
+</div>

@@ -1,0 +1,9 @@
+services:
+  backend:
+    build: .
+    image: matheus/barber-api:latest
+    env_file:
+      - .env
+    ports:
+      - "8080:8080"
+    restart: unless-stopped

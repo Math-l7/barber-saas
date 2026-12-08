@@ -1,0 +1,77 @@
+<section class="login-shell">
+  <div class="login-shell__panel login-shell__panel--marketing">
+    <div class="marketing-card">
+      <div class="marketing-badge">Software #1 para Barbearias</div>
+
+      <h1>Domine a gestão da sua barbearia com inteligência.</h1>
+
+      <p>
+        A BarberFlow ajuda você a focar no que realmente importa: o estilo e a experiência do seu
+        cliente.
+      </p>
+
+      <ul class="feature-list">
+        <li class="feature-item" *ngFor="let item of featureItems; trackBy: trackByTitle">
+          <div class="feature-item__icon">
+            <ng-container *ngComponentOutlet="item.icon"></ng-container>
+          </div>
+          <div>
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.description }}</p>
+          </div>
+        </li>
+      </ul>
+
+      <div class="marketing-footer">
+        <p>
+          Tudo o que sua barbearia precisa, <strong>em um só lugar.</strong>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="login-shell__panel login-shell__panel--form">
+    <div class="form-card">
+      <div class="brand">
+        <div class="brand__icon">
+          <ng-container *ngComponentOutlet="Scissors"></ng-container>
+        </div>
+        <span>BarberFlow</span>
+      </div>
+
+      <div class="form-header">
+        <h2>Bem-vindo de volta</h2>
+        <p>Insira suas credenciais para acessar seu painel.</p>
+      </div>
+
+      <app-card variant="elevated" radius="lg" padding="lg" [fullWidth]="true">
+        <form class="login-form" [formGroup]="form" (ngSubmit)="onSubmit()">
+          <app-input
+            label="E-mail"
+            placeholder="seu@email.com"
+            icon="mail"
+            type="email"
+            formControlName="email"
+            [errorMessage]="emailErrorMessage"
+            [fullWidth]="true"
+          ></app-input>
+
+          <app-input
+            label="Sua Senha"
+            placeholder="••••••••"
+            icon="lock"
+            type="password"
+            formControlName="password"
+            [errorMessage]="passwordErrorMessage"
+            [fullWidth]="true"
+          ></app-input>
+
+          <app-button variant="primary" type="submit" [fullWidth]="true" [loading]="loading()">
+            <span>Entrar no Painel</span>
+            <ng-container *ngComponentOutlet="ChevronRight"></ng-container>
+          </app-button>
+        </form>
+      </app-card>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,104 @@
+<div class="modal-overlay" (click)="onCancel()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-header-content">
+        <h2 class="modal-title">{{ mode === 'edit' ? 'Editar Barbeiro' : 'Novo Barbeiro' }}</h2>
+        <p class="modal-description">
+          {{ mode === 'edit'
+            ? 'Atualize as informações do barbeiro selecionado.'
+            : 'Cadastre um novo profissional da sua barbearia. Preencha os dados abaixo.'
+          }}
+        </p>
+      </div>
+      <button class="modal-close" (click)="onCancel()" type="button" aria-label="Fechar modal">
+        <app-icon name="x" [size]="'20px'"></app-icon>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <form id="barber-form" (ngSubmit)="onSave()" class="modal-form">
+        <div class="form-group">
+          <app-input
+            label="Nome do Barbeiro"
+            type="text"
+            placeholder="Nome do barbeiro"
+            [(ngModel)]="form.name"
+            name="name"
+            [fullWidth]="true"
+            [disabled]="isSaving"
+          ></app-input>
+        </div>
+
+        <div class="form-group">
+          <app-input
+            label="Telefone"
+            type="tel"
+            placeholder="Telefone com DDD"
+            [(ngModel)]="form.phone"
+            (ngModelChange)="onPhoneChange($event)"
+            name="phone"
+            icon="phone"
+            hint="Digite somente números."
+            [fullWidth]="true"
+            [disabled]="isSaving"
+          ></app-input>
+        </div>
+
+        <div class="status-field">
+          <div class="status-field-label">Status do Barbeiro</div>
+          <label class="status-toggle">
+            <input
+              type="checkbox"
+              [(ngModel)]="active"
+              name="active"
+              [attr.aria-label]="active ? 'Barbeiro ativo' : 'Barbeiro inativo'"
+            />
+            <span class="status-toggle-track" aria-hidden="true">
+              <span class="status-toggle-thumb"></span>
+            </span>
+            <span class="status-toggle-text">{{ active ? 'Ativo' : 'Inativo' }}</span>
+          </label>
+        </div>
+
+        <div class="photo-field">
+          <div class="photo-field-label">Foto do barbeiro (opcional)</div>
+          <input
+            #photoInput
+            class="photo-input"
+            type="file"
+            accept="image/*"
+            (change)="onPhotoSelected($event)"
+            [disabled]="isSaving"
+          />
+          <button class="photo-picker" type="button" (click)="photoInput.click()" [disabled]="isSaving">
+            <app-icon name="plus" [size]="'18px'"></app-icon>
+            <span>{{ selectedPhoto ? 'Trocar foto' : 'Selecionar foto' }}</span>
+          </button>
+
+          <div *ngIf="selectedPhoto || currentPhotoUrl" class="photo-preview">
+            <img *ngIf="previewUrl || currentPhotoUrl" [src]="previewUrl || currentPhotoUrl || ''" alt="Pré-visualização da foto selecionada" />
+            <div class="photo-preview-details">
+              <span class="photo-file-name">{{ selectedPhoto ? selectedPhoto.name : 'Foto atual' }}</span>
+              <button type="button" class="remove-photo" (click)="clearPhoto()" [disabled]="isSaving">
+                Remover
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="validationErrorMessage || saveErrorMessage" class="error-message">
+          {{ validationErrorMessage || saveErrorMessage }}
+        </div>
+      </form>
+    </div>
+
+    <div class="modal-footer">
+      <app-button variant="secondary" type="button" (click)="onCancel()" [disabled]="isSaving">
+        Cancelar
+      </app-button>
+      <app-button variant="primary" type="submit" [form]="'barber-form'" [disabled]="isSaving">
+        {{ isSaving ? 'Salvando...' : (mode === 'edit' ? 'Salvar' : 'Salvar Barbeiro') }}
+      </app-button>
+    </div>
+  </div>
+</div>

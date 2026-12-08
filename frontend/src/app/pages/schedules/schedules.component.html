@@ -1,0 +1,342 @@
+<div class="schedules-page">
+  <header class="schedules-header">
+    <div class="title-block">
+      <h1 class="page-title">Agendamentos</h1>
+      <p class="page-subtitle">Acompanhe a agenda do dia e mantenha sua barbearia em movimento.</p>
+    </div>
+    <app-button variant="primary" type="button" ariaLabel="Novo agendamento" (click)="openCreateModal()">
+      <span>Novo Agendamento</span>
+    </app-button>
+  </header>
+
+  <section class="filters-panel" aria-label="Filtros de agendamentos">
+    <div class="filter-field barber-filter-wrapper">
+      <span id="barber-filter-label">Barbeiro</span>
+      <button
+        class="filter-trigger"
+        type="button"
+        aria-haspopup="listbox"
+        aria-labelledby="barber-filter-label"
+        [attr.aria-label]="'Barbeiro: ' + selectedBarber"
+        [attr.aria-expanded]="isBarberFilterOpen"
+        (click)="toggleBarberFilter()"
+      >
+        <span>{{ selectedBarber }}</span>
+        <app-icon class="filter-chevron" name="chevron-right" size="14px"></app-icon>
+      </button>
+      @if (isBarberFilterOpen) {
+        <div class="filter-menu" role="listbox" aria-label="Filtrar por barbeiro">
+          @for (barber of barbers; track barber) {
+            <button
+              class="filter-option"
+              type="button"
+              role="option"
+              [class.is-selected]="selectedBarber === barber"
+              [attr.aria-selected]="selectedBarber === barber"
+              (click)="selectBarber(barber)"
+            >
+              <span>{{ barber }}</span>
+              @if (selectedBarber === barber) {
+                <app-icon name="check" size="15px"></app-icon>
+              }
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="filter-field date-filter-wrapper">
+      <span id="date-filter-label">Data</span>
+      <button
+        class="filter-trigger date-trigger"
+        type="button"
+        aria-haspopup="dialog"
+        aria-labelledby="date-filter-label"
+        [attr.aria-label]="'Selecionar data, atual ' + formatSelectedDate()"
+        [attr.aria-expanded]="isDatePickerOpen"
+        (click)="toggleDatePicker()"
+      >
+        <span>{{ formatSelectedDate() }}</span>
+        <app-icon name="calendar" size="16px"></app-icon>
+      </button>
+      @if (isDatePickerOpen) {
+        <div class="date-picker" role="dialog" aria-label="Selecionar data dos agendamentos">
+          <div class="calendar-header">
+            <button type="button" class="calendar-nav" aria-label="Mês anterior" (click)="changeCalendarMonth(-1)">
+              <app-icon name="chevron-left" size="15px"></app-icon>
+            </button>
+            <strong aria-live="polite">{{ calendarMonthLabel }}</strong>
+            <button type="button" class="calendar-nav" aria-label="Próximo mês" (click)="changeCalendarMonth(1)">
+              <app-icon name="chevron-right" size="15px"></app-icon>
+            </button>
+          </div>
+          <div class="calendar-grid calendar-weekdays" aria-hidden="true">
+            @for (weekday of calendarWeekdays; track weekday) {
+              <span>{{ weekday }}</span>
+            }
+          </div>
+          <div class="calendar-grid calendar-days" role="grid" aria-label="Dias do mês">
+            @for (day of calendarDays; track day.date) {
+              <button
+                type="button"
+                role="gridcell"
+                class="calendar-day"
+                [class.is-outside]="!day.isCurrentMonth"
+                [class.is-today]="day.isToday"
+                [class.is-selected]="day.isSelected"
+                [attr.aria-label]="formatCalendarDay(day.date)"
+                [attr.aria-current]="day.isToday ? 'date' : null"
+                [attr.aria-selected]="day.isSelected"
+                (click)="selectCalendarDate(day.date)"
+              >
+                {{ day.dayNumber }}
+              </button>
+            }
+          </div>
+          <div class="calendar-footer">
+            <span>Selecionado: {{ formatSelectedDate() }}</span>
+            <button type="button" (click)="selectToday()">Hoje</button>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="filter-field status-filter-wrapper">
+      <span>Status</span>
+      <button
+        class="filter-trigger"
+        type="button"
+        aria-haspopup="listbox"
+        aria-label="Filtrar por status"
+        [attr.aria-expanded]="isStatusFilterOpen"
+        (click)="toggleStatusFilter()"
+      >
+        <span>{{ statusFilterLabel }}</span>
+        <app-icon class="filter-chevron" name="chevron-right" size="14px"></app-icon>
+      </button>
+      @if (isStatusFilterOpen) {
+        <div class="filter-menu" role="listbox" aria-label="Filtrar por status">
+          <button
+            class="filter-option"
+            type="button"
+            role="option"
+            [class.is-selected]="statusFilter === 'todos'"
+            [attr.aria-selected]="statusFilter === 'todos'"
+            (click)="selectStatusFilter('todos')"
+          >
+            <span>Todos</span>
+            @if (statusFilter === 'todos') { <app-icon name="check" size="15px"></app-icon> }
+          </button>
+          <button
+            class="filter-option"
+            type="button"
+            role="option"
+            [class.is-selected]="statusFilter === 'agendado'"
+            [attr.aria-selected]="statusFilter === 'agendado'"
+            (click)="selectStatusFilter('agendado')"
+          >
+            <span>Agendado</span>
+            @if (statusFilter === 'agendado') { <app-icon name="check" size="15px"></app-icon> }
+          </button>
+          <button
+            class="filter-option"
+            type="button"
+            role="option"
+            [class.is-selected]="statusFilter === 'concluido'"
+            [attr.aria-selected]="statusFilter === 'concluido'"
+            (click)="selectStatusFilter('concluido')"
+          >
+            <span>Concluído</span>
+            @if (statusFilter === 'concluido') { <app-icon name="check" size="15px"></app-icon> }
+          </button>
+          <button
+            class="filter-option"
+            type="button"
+            role="option"
+            [class.is-selected]="statusFilter === 'cancelado'"
+            [attr.aria-selected]="statusFilter === 'cancelado'"
+            (click)="selectStatusFilter('cancelado')"
+          >
+            <span>Cancelado</span>
+            @if (statusFilter === 'cancelado') { <app-icon name="check" size="15px"></app-icon> }
+          </button>
+        </div>
+      }
+    </div>
+    <span class="results-count">{{ filteredSchedules.length }} agendamentos</span>
+  </section>
+  @if (actionFeedback) { <p class="action-feedback" role="status">{{ actionFeedback }}</p> }
+  @if (errorMessage) { <p class="form-error" role="alert">{{ errorMessage }}</p> }
+
+  <main class="schedule-columns">
+    <section class="appointments-panel" aria-labelledby="appointments-title">
+      <div class="section-heading"><div><h2 id="appointments-title">Agenda do dia</h2></div><span class="count-pill">{{ filteredSchedules.length }}</span></div>
+      <div class="appointment-list">
+        @for (schedule of filteredSchedules; track schedule.id) {
+          <article class="appointment-card" [class.is-selected]="selectedScheduleId === schedule.id" [class.is-hovered]="hoveredScheduleId === schedule.id" [class]="'status-' + schedule.status" tabindex="0" (click)="selectSchedule(schedule)" (mouseenter)="setHoveredSchedule(schedule)" (mouseleave)="setHoveredSchedule(null)" (keydown.enter)="selectSchedule(schedule)">
+            <div class="appointment-time"><strong>{{ schedule.horario }}</strong><span>{{ schedule.duracao }} min</span></div>
+            <div class="appointment-info"><h3>{{ schedule.cliente }}</h3><p>{{ schedule.servico }} <span>·</span> {{ schedule.preco | currency:'BRL':'symbol':'1.2-2' }}</p><small>{{ schedule.barbeiro }}</small></div>
+            <div class="appointment-meta"><span class="status-badge">{{ statusLabel(schedule.status) }}</span><div class="appointment-actions"><button class="action-complete" type="button" [disabled]="isActionBlocked(schedule)" [attr.aria-busy]="isActionLoading(schedule, 'concluir')" aria-label="Concluir agendamento de {{ schedule.cliente }}" title="Concluir" (click)="$event.stopPropagation(); concludeAppointment(schedule)">{{ isActionLoading(schedule, 'concluir') ? 'Concluindo...' : 'Concluir' }}</button><button class="action-cancel" type="button" [disabled]="isActionBlocked(schedule)" [attr.aria-busy]="isActionLoading(schedule, 'cancelar')" aria-label="Cancelar agendamento de {{ schedule.cliente }}" title="Cancelar" (click)="$event.stopPropagation(); cancelAppointment(schedule)">{{ isActionLoading(schedule, 'cancelar') ? 'Cancelando...' : 'Cancelar' }}</button></div></div>
+          </article>
+        } @empty { <div class="empty-state"><app-icon name="calendar" size="32px"></app-icon><strong>Nenhum agendamento encontrado</strong><span>Ajuste os filtros ou crie um novo horário.</span></div> }
+      </div>
+    </section>
+
+    <section class="timeline-panel" aria-labelledby="timeline-title">
+      <div class="section-heading"><div><h2 id="timeline-title">Timeline do dia</h2><p>Visualização dos horários e espaços livres</p></div><span class="timeline-legend"><i class="free-dot"></i> Horário livre</span></div>
+      <div class="timeline-scroll">
+        <div class="timeline" [style.height.px]="timelineHeight">
+          @for (hour of timelineHours(); track hour) { <span class="timeline-hour" [style.top.px]="timelineHourTop(hour)">{{ timeLabel(hour) }}</span><span class="timeline-line" [style.top.px]="timelineHourTop(hour)"></span> }
+          @for (slot of freeSlots; track slot.top) { <div class="free-slot" [style.top.px]="slot.top" [style.height.px]="slot.height"></div> }
+          @for (group of timelineGroups(); track group.key) {
+            @for (block of timelineVisibleBlocks(group); track block.schedule.id) {
+              <button type="button" class="timeline-block" [class]="'status-' + block.schedule.status" [class.is-selected]="selectedScheduleId === block.schedule.id" [class.is-hovered]="hoveredScheduleId === block.schedule.id" [style.top.px]="timelineTop(block.schedule)" [style.height.px]="timelineBlockDisplayHeight(block.schedule)" [style.left.%]="timelineBlockLeft(block)" [style.width.%]="timelineBlockWidth(block)" (click)="selectSchedule(block.schedule)" (mouseenter)="setHoveredSchedule(block.schedule)" (mouseleave)="setHoveredSchedule(null)"><strong>{{ block.schedule.cliente }}</strong><span>{{ block.schedule.horario }} · {{ block.schedule.servico }}</span></button>
+            }
+            @if (timelineGroupHasOverflow(group)) {
+              <button type="button" class="timeline-overflow" [style.top.px]="timelinePosition(group.start)" [style.height.px]="42" (click)="toggleTimelineGroup(group.key)" [attr.aria-label]="'Exibir mais ' + timelineGroupOverflowCount(group) + ' agendamentos'">+{{ timelineGroupOverflowCount(group) }} agendamentos</button>
+            }
+          }
+        </div>
+      </div>
+    </section>
+  </main>
+@if (isModalOpen) {
+  <div class="modal-overlay" (click)="closeCreateModal()">
+    <section class="schedule-wizard" role="dialog" aria-modal="true" aria-labelledby="wizard-title" (click)="$event.stopPropagation()">
+      <header class="wizard-header">
+        <div><span class="wizard-eyebrow">Novo agendamento</span><h2 id="wizard-title">{{ wizardStep === 1 ? 'Quais serviços serão realizados?' : wizardStep === 2 ? 'Quem realizará o atendimento?' : 'Defina o horário e o cliente' }}</h2><p>{{ wizardStep === 1 ? 'Selecione um ou mais serviços para este atendimento.' : wizardStep === 2 ? 'Escolha o barbeiro responsável pelo atendimento.' : 'Confirme os detalhes para finalizar o agendamento.' }}</p></div>
+        <button class="modal-close" type="button" aria-label="Fechar" (click)="closeCreateModal()"><app-icon name="x" size="18px"></app-icon></button>
+      </header>
+      <nav class="wizard-steps" aria-label="Etapas do agendamento">
+        <button type="button" [class.is-active]="wizardStep === 1" [class.is-complete]="wizardStep > 1" (click)="goToWizardStep(1)"><strong>1</strong><span>Serviços</span></button>
+        <i></i><button type="button" [class.is-active]="wizardStep === 2" [class.is-complete]="wizardStep > 2" [disabled]="!form.serviceIds.length" (click)="goToWizardStep(2)"><strong>2</strong><span>Barbeiro</span></button>
+        <i></i><button type="button" [class.is-active]="wizardStep === 3" [disabled]="!form.serviceIds.length || !form.barbeiro" (click)="goToWizardStep(3)"><strong>3</strong><span>Horário e cliente</span></button>
+      </nav>
+      <div class="wizard-layout">
+        <div class="wizard-content">
+          @if (wizardStep === 1) {
+            <div class="wizard-service-list">
+              @for (service of services; track service.id) {
+                <button type="button" class="wizard-service-card" [class.is-selected]="form.serviceIds.includes(service.id)" (click)="toggleWizardService(service.id)"><span class="wizard-check">{{ form.serviceIds.includes(service.id) ? '✓' : '+' }}</span><span><strong>{{ service.name }}</strong><small>{{ service.durationMinutes }} min · {{ service.price | currency:'BRL':'symbol':'1.2-2' }}</small></span></button>
+              } @empty { <p class="empty-selection">Nenhum serviço ativo disponível.</p> }
+            </div>
+            <div class="wizard-selection-line"><span>{{ form.serviceIds.length }} serviço(s) selecionado(s)</span><strong>{{ formTotalDuration }} min · {{ formTotalPrice | currency:'BRL':'symbol':'1.2-2' }}</strong></div>
+          }
+          @if (wizardStep === 2) {
+            <div class="wizard-barber-grid">
+              @for (barber of staff; track barber.id) {
+                <button type="button" class="wizard-barber-card" [class.is-selected]="form.barbeiro === barber.id" (click)="selectWizardBarber(barber.id)"><span class="barber-indicator"></span><span><strong>{{ barber.name }}</strong><small>{{ barber.active ? 'Disponível para atendimento' : 'Indisponível' }}</small></span><app-icon name="chevron-right" size="14px"></app-icon></button>
+              } @empty { <p class="empty-selection">Nenhum barbeiro ativo disponível.</p> }
+            </div>
+          }
+          @if (wizardStep === 3) {
+            <div class="wizard-fields"><label><span>Telefone</span><input type="tel" [(ngModel)]="form.telefone" maxlength="15" inputmode="tel" autocomplete="tel" (ngModelChange)="onCustomerPhoneChanged($event)" />@if (customerLookupMessage) { <small class="customer-lookup" [class.is-found]="matchedCustomer">{{ customerLookupMessage }}</small> }</label><label><span>Nome do cliente</span><input type="text" [(ngModel)]="form.cliente" autocomplete="name" /></label></div>
+            <div class="wizard-fields">
+              <div class="filter-field appointment-date-picker-wrapper">
+                <span id="appointment-date-label">Data</span>
+                <button
+                  class="filter-trigger date-trigger"
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-labelledby="appointment-date-label"
+                  [attr.aria-label]="'Selecionar data, atual ' + formatAppointmentDate()"
+                  [attr.aria-expanded]="isAppointmentDatePickerOpen"
+                  (click)="toggleAppointmentDatePicker()"
+                >
+                  <span>{{ formatAppointmentDate() }}</span>
+                  <app-icon name="calendar" size="16px"></app-icon>
+                </button>
+                @if (isAppointmentDatePickerOpen) {
+                  <div class="date-picker" role="dialog" aria-label="Selecionar data do agendamento">
+                    <div class="calendar-header">
+                      <button type="button" class="calendar-nav" aria-label="Mês anterior" (click)="changeAppointmentCalendarMonth(-1)">
+                        <app-icon name="chevron-left" size="15px"></app-icon>
+                      </button>
+                      <strong aria-live="polite">{{ appointmentCalendarMonthLabel }}</strong>
+                      <button type="button" class="calendar-nav" aria-label="Próximo mês" (click)="changeAppointmentCalendarMonth(1)">
+                        <app-icon name="chevron-right" size="15px"></app-icon>
+                      </button>
+                    </div>
+                    <div class="calendar-grid calendar-weekdays" aria-hidden="true">
+                      @for (weekday of calendarWeekdays; track weekday) {
+                        <span>{{ weekday }}</span>
+                      }
+                    </div>
+                    <div class="calendar-grid calendar-days" role="grid" aria-label="Dias disponíveis">
+                      @for (day of appointmentCalendarDays; track day.date) {
+                        <button
+                          type="button"
+                          role="gridcell"
+                          class="calendar-day"
+                          [class.is-outside]="!day.isCurrentMonth"
+                          [class.is-today]="day.isToday"
+                          [class.is-selected]="day.isSelected"
+                          [attr.aria-label]="formatCalendarDay(day.date)"
+                          [attr.aria-current]="day.isToday ? 'date' : null"
+                          [attr.aria-selected]="day.isSelected"
+                          [disabled]="day.isDisabled"
+                          (click)="selectAppointmentCalendarDate(day.date)"
+                        >
+                          {{ day.dayNumber }}
+                        </button>
+                      }
+                    </div>
+                    <div class="calendar-footer">
+                      <span>Selecionado: {{ formatAppointmentDate() }}</span>
+                      <button type="button" (click)="selectAppointmentToday()">Hoje</button>
+                    </div>
+                  </div>
+                }
+              </div>
+              <div class="filter-field appointment-time-picker-wrapper">
+                <span id="appointment-time-label">Horário</span>
+                <button
+                  class="filter-trigger"
+                  type="button"
+                  aria-haspopup="listbox"
+                  aria-labelledby="appointment-time-label"
+                  [attr.aria-expanded]="isTimeDropdownOpen"
+                  [disabled]="isLoadingSlots || availableSlots.length === 0"
+                  (click)="toggleTimeDropdown()"
+                >
+                  <span>{{ form.horario || (isLoadingSlots ? 'Consultando horários...' : 'Selecione um horário') }}</span>
+                  <app-icon class="filter-chevron" name="chevron-right" size="14px"></app-icon>
+                </button>
+                @if (isTimeDropdownOpen) {
+                  <div class="filter-menu" role="listbox" aria-label="Horários disponíveis">
+                    @for (slot of availableSlots; track slot.startTime) {
+                      <button
+                        class="filter-option"
+                        type="button"
+                        role="option"
+                        [class.is-selected]="form.horario === slotTime(slot)"
+                        [attr.aria-selected]="form.horario === slotTime(slot)"
+                        (click)="selectAppointmentTime(slot)"
+                      >
+                        <span>{{ slotTime(slot) }} - {{ slot.endTime.substring(11, 16) }}</span>
+                        @if (form.horario === slotTime(slot)) {
+                          <app-icon name="check" size="15px"></app-icon>
+                        }
+                      </button>
+                    }
+                  </div>
+                }
+                @if (!isLoadingSlots && !modalErrorMessage && form.barbeiro && form.data && availableSlots.length === 0) {
+                  <small class="filter-empty-hint">Nenhum horário disponível nesta data.</small>
+                }
+              </div>
+            </div>
+          }
+          @if (modalErrorMessage) { <p class="form-error" role="alert">{{ modalErrorMessage }}</p> }
+        </div>
+        <aside class="wizard-summary"><span class="summary-label">Resumo do agendamento</span><div class="summary-row"><span>Serviços</span><strong>{{ selectedFormServices.length ? selectedFormServices.length + ' selecionado(s)' : 'Não selecionado' }}</strong></div><div class="summary-row"><span>Duração</span><strong>{{ formTotalDuration ? formTotalDuration + ' min' : '—' }}</strong></div><div class="summary-row"><span>Valor</span><strong>{{ formTotalPrice ? (formTotalPrice | currency:'BRL':'symbol':'1.2-2') : '—' }}</strong></div><div class="summary-divider"></div><div class="summary-row"><span>Barbeiro</span><strong>{{ selectedStaff?.name || '—' }}</strong></div><div class="summary-row"><span>Data</span><strong>{{ form.data || '—' }}</strong></div><div class="summary-row"><span>Horário</span><strong>{{ form.horario || '—' }}</strong></div><div class="summary-row"><span>Cliente</span><strong>{{ form.cliente || '—' }}</strong></div></aside>
+      </div>
+      <footer class="wizard-footer"><app-button variant="secondary" type="button" [disabled]="wizardStep === 1 || isSavingAppointment" (click)="previousWizardStep()">Voltar</app-button>@if (wizardStep < 3) { <app-button variant="primary" type="button" [disabled]="!canContinueWizard" (click)="nextWizardStep()">Continuar</app-button> } @else { <app-button variant="primary" type="button" [disabled]="!canContinueWizard || isSavingAppointment" [loading]="isSavingAppointment" (click)="saveAppointment()">Confirmar Agendamento</app-button> }</footer>
+    </section>
+  </div>
+}
+
+@if (isDeleteConfirmOpen) {
+  <div class="modal-overlay" (click)="closeDeleteConfirm()"><section class="delete-modal" role="dialog" aria-modal="true" aria-labelledby="delete-title" (click)="$event.stopPropagation()"><h2 id="delete-title">Excluir agendamento</h2><p>Deseja realmente excluir o agendamento de <strong>{{ scheduleToDelete?.cliente }}</strong>? Esta ação não pode ser desfeita.</p><footer class="modal-footer"><app-button variant="secondary" type="button" (click)="closeDeleteConfirm()">Cancelar</app-button><app-button variant="danger" type="button" (click)="confirmDeleteSchedule()">Excluir</app-button></footer></section></div>
+}
+</div>

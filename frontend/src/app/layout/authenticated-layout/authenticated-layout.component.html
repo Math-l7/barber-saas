@@ -1,0 +1,21 @@
+<div class="app-shell">
+  <app-sidebar
+    [collapsed]="collapsed()"
+    [class.is-collapsed]="collapsed()"
+    [menu]="menu"
+    (toggle)="toggle()"
+    (logout)="logout()"
+  ></app-sidebar>
+
+  <div class="main">
+    <app-header (menuToggle)="toggle()"></app-header>
+
+    <main class="content">
+      <router-outlet></router-outlet>
+
+      <button class="fab" title="Novo agendamento (N)" aria-label="Novo agendamento" (click)="openNewAppointment()">
+        +
+      </button>
+    </main>
+  </div>
+</div>

@@ -1,0 +1,31 @@
+<header class="topbar">
+  <div class="topbar__heading">
+    <button
+      class="topbar__menu-button"
+      type="button"
+      aria-label="Alternar menu lateral"
+      (click)="menuToggle.emit()"
+    >
+      <span class="topbar__menu-glyph" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+      </span>
+    </button>
+
+    <span class="topbar__page-icon" aria-hidden="true">
+      <app-icon [name]="pageIcon()" size="22px"></app-icon>
+    </span>
+
+    <div>
+      <p class="topbar__eyebrow">BarberFlow</p>
+      <h1 class="topbar__title">{{ pageTitle() }}</h1>
+      <p class="topbar__subtitle">{{ pageSubtitle() }}</p>
+    </div>
+  </div>
+
+  <div class="topbar__status" aria-label="Status da conta">
+    <span class="topbar__status-dot" aria-hidden="true"></span>
+    <span>Ativo</span>
+  </div>
+</header>

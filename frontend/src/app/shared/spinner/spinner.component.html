@@ -1,0 +1,17 @@
+<div
+  class="spinner"
+  [class.spinner--centered]="centered"
+  [class.spinner--xs]="size === 'xs'"
+  [class.spinner--sm]="size === 'sm'"
+  [class.spinner--md]="size === 'md'"
+  [class.spinner--lg]="size === 'lg'"
+  [class.spinner--thin]="thickness === 'thin'"
+  [class.spinner--regular]="thickness === 'regular'"
+  [class.spinner--color-primary]="color === 'primary'"
+  [class.spinner--color-on-primary]="color === 'on-primary'"
+  [class.spinner--color-current]="color === 'current'"
+  role="status"
+  [attr.aria-label]="label"
+>
+  <span class="spinner__circle" aria-hidden="true"></span>
+</div>

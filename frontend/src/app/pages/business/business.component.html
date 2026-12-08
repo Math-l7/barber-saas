@@ -1,0 +1,222 @@
+<main class="business-page">
+  <header class="business-intro">
+    <div class="intro-icon" aria-hidden="true">
+      <app-icon name="store" size="23px"></app-icon>
+    </div>
+    <div>
+      <span class="section-eyebrow">Configurações</span>
+      <h1>Minha empresa</h1>
+      <p>Atualize as informações da barbearia e defina quando ela recebe agendamentos.</p>
+    </div>
+  </header>
+
+  <section class="settings-card" aria-labelledby="business-details-title">
+    <div class="card-heading">
+      <div class="heading-icon details-icon" aria-hidden="true">
+        <app-icon name="edit" size="18px"></app-icon>
+      </div>
+      <div>
+        <h2 id="business-details-title">Dados da barbearia</h2>
+        <p>Essas informações ajudam seus clientes a identificar e entrar em contato com sua empresa.</p>
+      </div>
+      <span
+        *ngIf="business"
+        class="business-status"
+        [class.is-inactive]="!business.active"
+      >
+        <span class="status-dot"></span>
+        {{ business.active ? 'Empresa ativa' : 'Empresa inativa' }}
+      </span>
+    </div>
+
+    <div *ngIf="isBusinessLoading" class="section-state">
+      <app-spinner size="md" label="Carregando dados da empresa" [centered]="true"></app-spinner>
+      <span>Carregando dados da barbearia...</span>
+    </div>
+
+    <div *ngIf="!isBusinessLoading && businessLoadError" class="section-state section-error" role="alert">
+      <span>{{ businessLoadError }}</span>
+      <button type="button" class="text-button" (click)="loadBusiness()">Tentar novamente</button>
+    </div>
+
+    <form
+      *ngIf="!isBusinessLoading && !businessLoadError && business"
+      class="business-form"
+      (ngSubmit)="saveBusiness()"
+      #businessFormElement="ngForm"
+    >
+      <label class="field">
+        <span>Nome da barbearia</span>
+        <input
+          type="text"
+          name="businessName"
+          [(ngModel)]="businessForm.name"
+          maxlength="100"
+          required
+          autocomplete="organization"
+          placeholder="Nome da barbearia"
+          (ngModelChange)="businessSaved = false; businessSaveError = ''"
+        />
+      </label>
+
+      <label class="field">
+        <span>CNPJ</span>
+        <input type="text" [value]="business.cnpj" disabled aria-describedby="cnpj-hint" />
+        <small id="cnpj-hint">O CNPJ não pode ser alterado por esta tela.</small>
+      </label>
+
+      <label class="field">
+        <span>Telefone de contato</span>
+        <input
+          type="tel"
+          name="businessPhone"
+          [(ngModel)]="businessForm.phone"
+          inputmode="numeric"
+          maxlength="15"
+          pattern="^(\d{10,11}|\(?\d{2}\)?\s?\d{4,5}-?\d{4})$"
+          required
+          autocomplete="tel"
+          placeholder="Telefone com DDD"
+          (ngModelChange)="businessSaved = false; businessSaveError = ''"
+        />
+        <small>Inclua o DDD. Você pode informar o telefone com ou sem formatação.</small>
+      </label>
+
+      <label class="field">
+        <span>Instagram</span>
+        <input
+          type="text"
+          name="businessInstagram"
+          [(ngModel)]="businessForm.instagram"
+          maxlength="100"
+          autocomplete="url"
+          placeholder="@sua_barbearia"
+          (ngModelChange)="businessSaved = false; businessSaveError = ''"
+        />
+      </label>
+
+      <label class="field field-wide">
+        <span>Endereço</span>
+        <input
+          type="text"
+          name="businessAddress"
+          [(ngModel)]="businessForm.address"
+          maxlength="255"
+          autocomplete="street-address"
+          placeholder="Rua, número, bairro e cidade"
+          (ngModelChange)="businessSaved = false; businessSaveError = ''"
+        />
+      </label>
+
+      <div class="form-footer">
+        <p *ngIf="businessSaveError" class="feedback feedback-error" role="alert">{{ businessSaveError }}</p>
+        <p *ngIf="businessSaved" class="feedback feedback-success" role="status">Dados da empresa salvos.</p>
+        <app-button
+          class="save-button"
+          variant="primary"
+          type="submit"
+          [loading]="isBusinessSaving"
+          [disabled]="isBusinessSaving || !hasBusinessChanges || (businessFormElement.invalid ?? true)"
+        >
+          <app-icon name="check" size="16px"></app-icon>
+          <span>Salvar alterações</span>
+        </app-button>
+      </div>
+    </form>
+  </section>
+
+  <section class="settings-card hours-card" aria-labelledby="working-hours-title">
+    <div class="card-heading hours-heading">
+      <div class="heading-icon hours-icon" aria-hidden="true">
+        <app-icon name="calendar-clock" size="18px"></app-icon>
+      </div>
+      <div>
+        <h2 id="working-hours-title">Horários de funcionamento</h2>
+        <p>Defina os períodos em que sua barbearia estará disponível para agendamentos.</p>
+      </div>
+      <button
+        *ngIf="!isHoursLoading && !hoursLoadError"
+        type="button"
+        class="copy-hours-button"
+        (click)="copyMondayToAllDays()"
+        [disabled]="hasMissingWorkingDays"
+      >
+        Copiar segunda para todos
+      </button>
+    </div>
+
+    <div *ngIf="isHoursLoading" class="section-state">
+      <app-spinner size="md" label="Carregando horários de funcionamento" [centered]="true"></app-spinner>
+      <span>Carregando horários...</span>
+    </div>
+
+    <div *ngIf="!isHoursLoading && hoursLoadError" class="section-state section-error" role="alert">
+      <span>{{ hoursLoadError }}</span>
+      <button type="button" class="text-button" (click)="loadWorkingHours()">Tentar novamente</button>
+    </div>
+
+    <div *ngIf="!isHoursLoading && !hoursLoadError" class="hours-content">
+      <div class="hours-list">
+        <article class="day-row" *ngFor="let hour of workingHours">
+          <div class="day-info">
+            <span class="day-monogram" aria-hidden="true">{{ getDayShortLabel(hour.dayOfWeek) }}</span>
+            <div>
+              <strong>{{ getDayLabel(hour.dayOfWeek) }}</strong>
+              <span>{{ hour.active ? 'Aberto' : 'Fechado' }}</span>
+            </div>
+          </div>
+
+          <label class="toggle-control" [attr.aria-label]="'Abrir ' + getDayLabel(hour.dayOfWeek)">
+            <input type="checkbox" [(ngModel)]="hour.active" [ngModelOptions]="{ standalone: true }" (ngModelChange)="hoursSaved = false; hoursSaveError = ''; hoursValidationError = ''" />
+            <span class="toggle-track"></span>
+          </label>
+
+          <div class="time-controls" [class.is-closed]="!hour.active">
+            <input
+              type="time"
+              [name]="'start-' + hour.dayOfWeek"
+              [(ngModel)]="hour.startTime"
+              [ngModelOptions]="{ standalone: true }"
+              [disabled]="!hour.active"
+              [attr.aria-label]="'Abertura de ' + getDayLabel(hour.dayOfWeek)"
+              (ngModelChange)="hoursSaved = false; hoursSaveError = ''; hoursValidationError = ''"
+            />
+            <span>até</span>
+            <input
+              type="time"
+              [name]="'end-' + hour.dayOfWeek"
+              [(ngModel)]="hour.endTime"
+              [ngModelOptions]="{ standalone: true }"
+              [disabled]="!hour.active"
+              [attr.aria-label]="'Encerramento de ' + getDayLabel(hour.dayOfWeek)"
+              (ngModelChange)="hoursSaved = false; hoursSaveError = ''; hoursValidationError = ''"
+            />
+          </div>
+        </article>
+      </div>
+
+      <div class="hours-footer">
+        <p class="hours-note">
+          <app-icon name="clock" size="15px"></app-icon>
+          Os horários configurados serão usados para liberar os agendamentos.
+        </p>
+        <div class="hours-actions">
+          <p *ngIf="hoursValidationError" class="feedback feedback-error" role="alert">{{ hoursValidationError }}</p>
+          <p *ngIf="hoursSaveError" class="feedback feedback-error" role="alert">{{ hoursSaveError }}</p>
+          <p *ngIf="hoursSaved" class="feedback feedback-success" role="status">Horários salvos.</p>
+          <app-button
+            class="save-button"
+            variant="primary"
+            type="button"
+            [loading]="isHoursSaving"
+            [disabled]="isHoursSaving || hasMissingWorkingDays"
+            (click)="saveWorkingHours()"
+          >
+            <app-icon name="check" size="16px"></app-icon>
+            <span>Salvar horários</span>
+          </app-button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>

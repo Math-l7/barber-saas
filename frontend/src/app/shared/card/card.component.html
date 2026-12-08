@@ -1,0 +1,21 @@
+<section
+  class="card"
+  [class.card--elevated]="variant === 'elevated'"
+  [class.card--outlined]="variant === 'outlined'"
+  [class.card--flat]="variant === 'flat'"
+  [class.card--padding-none]="padding === 'none'"
+  [class.card--padding-sm]="padding === 'sm'"
+  [class.card--padding-md]="padding === 'md'"
+  [class.card--padding-lg]="padding === 'lg'"
+  [class.card--radius-md]="radius === 'md'"
+  [class.card--radius-lg]="radius === 'lg'"
+  [class.card--full-width]="fullWidth"
+>
+  <ng-content select="[card-header]"></ng-content>
+
+  <div class="card__body">
+    <ng-content></ng-content>
+  </div>
+
+  <ng-content select="[card-footer]"></ng-content>
+</section>
