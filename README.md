@@ -6,6 +6,8 @@ A full-stack web application for barbershop management, designed to centralize a
 
 Built with Java, Spring Boot, Angular and PostgreSQL, featuring a modular backend architecture and cloud infrastructure deployed on AWS.
 
+> **Deployment status:** The application was successfully deployed on AWS. The cloud environment has been decommissioned to avoid ongoing infrastructure costs. A video demonstration, screenshots and technical documentation are available below.
+
 ## Documentation and Screenshots
 
 - [Application Demo (Video)](https://youtu.be/7p-MH5z582U)

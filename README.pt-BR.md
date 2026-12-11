@@ -6,9 +6,11 @@ Aplicação web full-stack para gestão de barbearias, desenvolvida para central
 
 Desenvolvida com Java, Spring Boot, Angular e PostgreSQL, utilizando arquitetura modular no backend e infraestrutura em nuvem implantada na AWS.
 
+> **Status do deploy:** A aplicação foi implantada com sucesso na AWS. O ambiente em nuvem foi desativado para evitar custos recorrentes de infraestrutura. O vídeo demonstrativo, os screenshots e a documentação técnica estão disponíveis abaixo.
+
 ## Documentação e Screenshots
 
-- [Demonstração da Aplicação (Vídeo)](https://youtu.be/7p-MH5z582U)
+- [Demonstração da Aplicação (Vídeo)](https://youtu.be/7p-MH5z582U) 
 - [Arquitetura da Aplicação](docs/diagrams/application-architecture.pt-BR.md)
 - [Infraestrutura AWS](docs/diagrams/aws-infrastructure.pt-BR.md)
 - [Screenshots da Aplicação](docs/screenshots/application/)
